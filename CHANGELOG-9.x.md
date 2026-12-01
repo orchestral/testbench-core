@@ -2,6 +2,14 @@
 
 This changelog references the relevant changes (bug and security fixes) done to `orchestra/testbench-core`.
 
+## 9.24.1
+
+Released: 2026-12-01
+
+### Fixes
+
+* Use a cached services manifest for each parallel testing worker.
+
 ## 9.24.0
 
 Released: 2026-10-08
