@@ -1,0 +1,43 @@
+name: dispatch-testbench-release
+
+# Notify orchestra/testbench so it can prepare the matching release (see its bump-testbench-core.yaml).
+# Requires the orchestral GitHub App (installed on orchestral/testbench with "Contents: read & write"):
+# - TESTBENCH_APP_ID variable
+# - TESTBENCH_APP_PRIVATE_KEY secret
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  dispatch:
+    if: ${{ !github.event.release.prerelease && !github.event.release.draft }}
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Generate GitHub App token
+        id: app-token
+        uses: actions/create-github-app-token@v2
+        with:
+          app-id: ${{ vars.TESTBENCH_APP_ID }}
+          private-key: ${{ secrets.TESTBENCH_APP_PRIVATE_KEY }}
+          owner: orchestral
+          repositories: testbench
+
+      - name: Dispatch to orchestral/testbench
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          if [[ ! "$TAG" =~ ^v([0-9]+)\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::notice::Skipping non-release tag $TAG"
+            exit 0
+          fi
+
+          gh api repos/orchestral/testbench/dispatches \
+            -f event_type=testbench-core-released \
+            -f "client_payload[tag]=$TAG" \
+            -f "client_payload[branch]=${BASH_REMATCH[1]}.x"
