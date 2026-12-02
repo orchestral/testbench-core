@@ -146,7 +146,9 @@ class RemoteWebServer
             }
 
             if (\is_null($this->process) || ! $this->process->isRunning()) {
-                $output = trim($this->process?->getErrorOutput().$this->process?->getOutput());
+                $output = \is_null($this->process) || $this->process->isOutputDisabled()
+                    ? ''
+                    : trim($this->process->getErrorOutput().$this->process->getOutput());
 
                 throw new RuntimeException(\sprintf(
                     'Unable to start web server on %s:%d.%s',
