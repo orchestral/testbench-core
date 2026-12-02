@@ -24,7 +24,6 @@ use Orchestra\Testbench\Bootstrap\LoadEnvironmentVariables;
 use Orchestra\Testbench\Bootstrap\RegisterProviders;
 use Orchestra\Testbench\Features\TestingFeature;
 use Orchestra\Testbench\Foundation\PackageManifest;
-use PHPUnit\Framework\TestCase as PHPUnitTestCase;
 
 use function Orchestra\Sidekick\Filesystem\join_paths;
 use function Orchestra\Testbench\after_resolving;
@@ -359,7 +358,7 @@ trait CreatesApplication
             },
         );
 
-        if ($this instanceof PHPUnitTestCase && method_exists($this, 'beforeApplicationDestroyed')) {
+        if ($this->isRunningTestCase() && method_exists($this, 'beforeApplicationDestroyed')) {
             $this->beforeApplicationDestroyed(static function () use ($attributeCallbacks) {
                 $attributeCallbacks->handle();
             });
@@ -469,7 +468,7 @@ trait CreatesApplication
      */
     protected function resolveApplicationBootstrappers($app)
     {
-        if ($this instanceof PHPUnitTestCase) {
+        if ($this->isRunningTestCase()) {
             $app->make('Orchestra\Testbench\Bootstrap\HandleExceptions', ['testbench' => $this])->bootstrap($app);
         } else {
             $app->make('Illuminate\Foundation\Bootstrap\HandleExceptions')->bootstrap($app);
@@ -532,6 +531,10 @@ trait CreatesApplication
      * manifest to avoid replacing "bootstrap/cache/services.php" at the same time, which fails on Windows.
      *
      * @internal
+     *
+     * @return void
+     *
+     * @throws \LogicException if `APP_SERVICES_CACHE` is defined when running tests in parallel.
      */
     final protected function resolveApplicationCachedServicesPathForParallelTesting(): void
     {
