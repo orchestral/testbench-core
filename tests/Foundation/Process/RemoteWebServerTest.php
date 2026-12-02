@@ -102,6 +102,32 @@ class RemoteWebServerTest extends TestCase
         }
     }
 
+    #[Test]
+    public function it_throws_unable_to_start_when_the_process_exits_with_output_disabled()
+    {
+        $port = $this->getAvailablePort();
+
+        $server = new class(port: $port) extends RemoteWebServer
+        {
+            /** {@inheritDoc} */
+            #[\Override]
+            protected function createWebServerProcess(): Process
+            {
+                return new Process([PHP_BINARY, '-r', 'fwrite(STDERR, "boot failure"); exit(1);']);
+            }
+        };
+
+        $this->expectException(RuntimeException::class);
+
+        if (phpunit_version_compare('13.3', '>=')) {
+            $this->expectExceptionMessageIsOrContains("Unable to start web server on 127.0.0.1:{$port}.");
+        } else {
+            $this->expectExceptionMessage("Unable to start web server on 127.0.0.1:{$port}.");
+        }
+
+        $server->start();
+    }
+
     /**
      * Get an available TCP port on the local machine.
      *
