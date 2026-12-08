@@ -12,17 +12,17 @@ final class DefineEnvironment implements ActionableContract
     /**
      * Construct a new attribute.
      *
-     * @param  string  $method
+     * @param  \Closure|string  $method
      */
     public function __construct(
-        public readonly string $method
+        public readonly Closure|string $method
     ) {}
 
     /**
      * Handle the attribute.
      *
      * @param  \Illuminate\Foundation\Application  $app
-     * @param  \Closure(string, array<int, mixed>):void  $action
+     * @param  \Closure(\Closure|string, array<int, mixed>):void  $action
      */
     public function handle($app, Closure $action): void
     {

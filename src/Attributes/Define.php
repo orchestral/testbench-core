@@ -3,6 +3,7 @@
 namespace Orchestra\Testbench\Attributes;
 
 use Attribute;
+use Closure;
 use Orchestra\Testbench\Contracts\Attributes\Resolvable as ResolvableContract;
 use Orchestra\Testbench\Contracts\Attributes\TestingFeature;
 
@@ -13,11 +14,11 @@ final class Define implements ResolvableContract
      * Construct a new attribute.
      *
      * @param  string  $group
-     * @param  string  $method
+     * @param  \Closure|string  $method
      */
     public function __construct(
         public readonly string $group,
-        public readonly string $method
+        public readonly Closure|string $method
     ) {}
 
     /**
