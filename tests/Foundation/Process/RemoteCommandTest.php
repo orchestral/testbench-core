@@ -10,6 +10,7 @@ use Orchestra\Testbench\Foundation\Process\ProcessDecorator;
 use Orchestra\Testbench\Foundation\Process\ProcessResult;
 use Orchestra\Testbench\TestCase;
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RequiresOperatingSystem;
 use PHPUnit\Framework\Attributes\Test;
 use RuntimeException;
 use Symfony\Component\Process\Process;
