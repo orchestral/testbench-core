@@ -2,6 +2,7 @@
 
 namespace Orchestra\Testbench\Concerns;
 
+use Closure;
 use Illuminate\Support\Collection;
 use Orchestra\Testbench\Contracts\Attributes\Actionable as ActionableContract;
 use Orchestra\Testbench\Contracts\Attributes\Invokable as InvokableContract;
@@ -33,7 +34,9 @@ trait HandlesAttributes
                 if ($instance instanceof InvokableContract) {
                     return $instance($app);
                 } elseif ($instance instanceof ActionableContract) {
-                    return $instance->handle($app, fn ($method, $parameters) => $this->{$method}(...$parameters));
+                    return $instance->handle($app, fn (Closure|string $method, array $parameters) => $method instanceof Closure
+                        ? $method(...$parameters)
+                        : $this->{$method}(...$parameters));
                 }
             })->filter()
             ->values();

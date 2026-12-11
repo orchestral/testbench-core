@@ -199,9 +199,11 @@ class RemoteWebServer
     /**
      * Throw when another server is already running on the configured host and port.
      *
+     * @return never
+     *
      * @throws \RuntimeException
      */
-    protected function throwUnableToStartWebServer(): never
+    protected function throwUnableToStartWebServer(): void
     {
         throw new RuntimeException(
             "A server is already running on {$this->host}:{$this->port}. Please stop it before proceeding. \n".
