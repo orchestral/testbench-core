@@ -2,6 +2,23 @@
 
 This changelog references the relevant changes (bug and security fixes) done to `orchestra/testbench-core`.
 
+## 8.46.0
+
+Released: 2026-12-11
+
+### Added
+
+* Add `Orchestra\Testbench\Foundation\Process\RemoteWebServer` class.
+
+### Changes
+
+* Make `Orchestra\Testbench\Foundation\Process\ProcessDecorator::$process` property public.
+* Use `isRunningTestCase()` to detect test cases in `Orchestra\Testbench\Concerns\CreatesApplication` instead of checking for `PHPUnit\Framework\TestCase` instances.
+
+### Fixes
+
+* Refresh package discovery without deleting `bootstrap/cache/packages.php` first.
+
 ## 8.45.1
 
 Released: 2026-12-01
