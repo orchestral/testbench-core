@@ -8,6 +8,7 @@ use DateTimeInterface;
 use Illuminate\Support\Facades\Date;
 use Orchestra\Testbench\Attributes\WithImmutableDates;
 use Orchestra\Testbench\Tests\TestCase;
+use PHPUnit\Framework\Attributes\Depends;
 use PHPUnit\Framework\Attributes\Test;
 
 class WithImmutableDatesTest extends TestCase
@@ -23,11 +24,8 @@ class WithImmutableDatesTest extends TestCase
         $this->assertInstanceOf(DateTimeImmutable::class, $date);
     }
 
-    /**
-     * @test
-     *
-     * @depends it_uses_immutable_dates
-     */
+    #[Test]
+    #[Depends('it_uses_immutable_dates')]
     public function it_does_not_persist_immutable_date_after_test()
     {
         $date = Date::parse('2023-01-01');
