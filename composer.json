@@ -59,7 +59,8 @@
         "laravel/framework": "<13.0.0|>=15.0.0",
         "laravel/serializable-closure": ">=2.0.0 <2.0.10|>=3.0.0",
         "nunomaduro/collision": "<8.9.0|>=9.0.0",
-        "phpunit/phpunit": "<11.5.50|>=12.0.0 <12.5.8|>=13.5.0"
+        "phpunit/phpunit": "<11.5.50|>=12.0.0 <12.5.8|>=13.5.0",
+        "symfony/error-handler": "<7.4.14|>=8.0.0 <8.0.14"
     },
     "suggest": {
         "ext-pcntl": "Required to use all features of the console signal trapping.",
