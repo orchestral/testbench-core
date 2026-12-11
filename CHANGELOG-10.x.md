@@ -2,6 +2,23 @@
 
 This changelog references the relevant changes (bug and security fixes) done to `orchestra/testbench-core`.
 
+## 10.17.0
+
+Released: 2026-12-11
+
+### Added
+
+* Add `Orchestra\Testbench\Foundation\Process\RemoteWebServer` class.
+* Support closures as `$method` parameter on `Define`, `DefineDatabase`, `DefineEnvironment`, `DefineRoute` and `ResolvesLaravel` attributes (requires PHP 8.5).
+
+### Changes
+
+* Use `isRunningTestCase()` to detect test cases in `Orchestra\Testbench\Concerns\CreatesApplication` instead of checking for `PHPUnit\Framework\TestCase` instances.
+
+### Fixes
+
+* Refresh package discovery without deleting `bootstrap/cache/packages.php` first.
+
 ## 10.16.2
 
 Released: 2026-12-01
