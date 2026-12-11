@@ -21,7 +21,7 @@ final class ProcessDecorator
      * @param  array<int, string>|string  $command
      */
     public function __construct(
-        protected Process $process,
+        public Process $process,
         protected array|string $command,
     ) {}
 
