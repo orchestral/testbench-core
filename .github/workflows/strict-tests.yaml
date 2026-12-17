@@ -12,7 +12,7 @@ on:
 jobs:
   strict-tests:
     runs-on: "ubuntu-latest"
-    continue-on-error: ${{ matrix.experimental }}
+    continue-on-error: ${{ matrix.experimental || false }}
     strategy:
       matrix:
         php:
@@ -26,12 +26,10 @@ jobs:
           - "~13.2.0"
           - "~13.3.0"
           - "~13.4.0"
-        experimental:
-          - false
         include:
           - php: 8.6
             phpunit: "~13.3.0"
-            experimental: true
+            experimental: false
 
     name: PHP${{ matrix.php }} / PHPUnit:${{ matrix.phpunit }} ⬆️
 

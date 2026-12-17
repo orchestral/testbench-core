@@ -15,7 +15,7 @@ permissions:
 jobs:
   tests:
     runs-on: ${{ matrix.os }}
-    continue-on-error: ${{ matrix.experimental }}
+    continue-on-error: ${{ matrix.experimental || false }}
     strategy:
       matrix:
         os:
@@ -35,14 +35,12 @@ jobs:
         dependencies:
           - "highest"
           - "lowest"
-        experimental:
-          - false
         include:
           - php: 8.6
             phpunit: "~13.3.0"
             os: "ubuntu-latest"
             dependencies: "highest"
-            experimental: true
+            experimental: false
 
     name: PHP:${{ matrix.php }} / PHPUnit:${{ matrix.phpunit }} / OS:${{ matrix.os }} ${{ matrix.dependencies == 'highest' && '⬆️' || '⬇️' }}
 

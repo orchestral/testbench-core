@@ -2,6 +2,48 @@
 
 This changelog references the relevant changes (bug and security fixes) done to `orchestra/testbench-core`.
 
+## 11.7.1
+
+Released: 2026-12-18
+
+### Fixes
+
+* Wait for `Orchestra\Testbench\Foundation\Process\RemoteWebServer` to release its port when stopping.
+
+## 11.7.0
+
+Released: 2026-12-11
+
+### Added
+
+* Add `Orchestra\Testbench\Foundation\Process\RemoteWebServer` class.
+* Support closures as `$method` parameter on `Define`, `DefineDatabase`, `DefineEnvironment`, `DefineRoute` and `ResolvesLaravel` attributes (requires PHP 8.5).
+
+### Changes
+
+* Use `isRunningTestCase()` to detect test cases in `Orchestra\Testbench\Concerns\CreatesApplication` instead of checking for `PHPUnit\Framework\TestCase` instances.
+* Conflict with `symfony/error-handler` versions incompatible with `symfony/http-kernel` 8.1.
+
+### Fixes
+
+* Refresh package discovery without deleting `bootstrap/cache/packages.php` first.
+
+## 11.6.2
+
+Released: 2026-12-01
+
+### Fixes
+
+* Use a cached services manifest for each parallel testing worker.
+
+## 11.6.1
+
+Released: 2026-11-11
+
+### Changes
+
+* Supports authenticating concurrency process result envelope to prevent task output injection introduced in Laravel Framework 13.40.0.
+
 ## 11.6.0
 
 Released: 2026-10-08

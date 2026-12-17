@@ -45,12 +45,12 @@ jobs:
 
   lint:
     runs-on: "ubuntu-latest"
-    continue-on-error: ${{ matrix.experimental }}
+    continue-on-error: ${{ matrix.experimental || false }}
     strategy:
       matrix:
-        php: [8.4]
-        experimental:
-          - false
+        php:
+          - 8.4
+          - 8.5
 
     name: PHP:${{ matrix.php }} Code Lint
 
