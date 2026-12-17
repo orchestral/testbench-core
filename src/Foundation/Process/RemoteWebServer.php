@@ -10,11 +10,18 @@ use function Orchestra\Testbench\remote;
 class RemoteWebServer
 {
     /**
-     * The start/stop timeout for the remote web server in seconds.
+     * The timeout in seconds to wait for the remote web server to accept connections when starting.
      *
      * @var int
      */
     private const int STARTUP_TIMEOUT = 10;
+
+    /**
+     * The timeout in seconds to wait for the remote web server to release its port when stopping.
+     *
+     * @var int
+     */
+    private const int SHUTDOWN_TIMEOUT = 5;
 
     /**
      * The process decorator instance.
@@ -65,7 +72,15 @@ class RemoteWebServer
             return;
         }
 
+        // Only wait on a server that was still running, so a later stop (such as the shutdown
+        // handler) never waits on a port that another server has bound since.
+        $wasRunning = $this->process->isRunning();
+
         $this->process->stop();
+
+        if ($wasRunning) {
+            $this->waitUntilWebserverIsStopped();
+        }
     }
 
     /**
@@ -167,6 +182,32 @@ class RemoteWebServer
             $this->port,
             self::STARTUP_TIMEOUT,
         ));
+    }
+
+    /**
+     * Wait until the web server has released its port.
+     *
+     * Child processes of the web server (such as PHP CLI server workers) may still
+     * hold the port after the server process has exited. Until they have exited,
+     * the next server started on the same port would be refused.
+     *
+     * @return void
+     */
+    protected function waitUntilWebserverIsStopped(): void
+    {
+        $deadline = hrtime(true) + self::SHUTDOWN_TIMEOUT * 1_000_000_000;
+
+        do {
+            $socket = @fsockopen($this->host, $this->port, $errorNumber, $errorString, 0.1);
+
+            if ($socket === false) {
+                return;
+            }
+
+            fclose($socket);
+
+            usleep(10_000);
+        } while (hrtime(true) < $deadline);
     }
 
     /**
