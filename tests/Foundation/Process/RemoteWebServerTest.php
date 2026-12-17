@@ -8,6 +8,7 @@ use Orchestra\Testbench\Foundation\Process\RemoteWebServer;
 use Orchestra\Testbench\TestCase;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RequiresOperatingSystem;
+use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 use PHPUnit\Framework\Attributes\Test;
 use RuntimeException;
 use Symfony\Component\Process\Process;
@@ -119,12 +120,9 @@ class RemoteWebServerTest extends TestCase
         $server->start();
     }
 
-    /**
-     * @test
-     *
-     * @requires extension pcntl
-     * @requires extension posix
-     */
+    #[Test]
+    #[RequiresPhpExtension('pcntl')]
+    #[RequiresPhpExtension('posix')]
     public function it_waits_for_child_processes_to_release_the_port_when_stopping()
     {
         $port = $this->getAvailablePort();
@@ -173,7 +171,7 @@ class RemoteWebServerTest extends TestCase
         $this->assertFalse($this->isListening($port), 'The port was still bound after the server stopped.');
     }
 
-    /** @test */
+    #[Test]
     public function it_does_not_wait_on_the_port_when_stopping_a_server_that_already_stopped()
     {
         $port = $this->getAvailablePort();
