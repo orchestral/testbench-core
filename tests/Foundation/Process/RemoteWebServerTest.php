@@ -120,6 +120,140 @@ class RemoteWebServerTest extends TestCase
     }
 
     /**
+     * @test
+     *
+     * @requires extension pcntl
+     * @requires extension posix
+     */
+    public function it_waits_for_child_processes_to_release_the_port_when_stopping()
+    {
+        $port = $this->getAvailablePort();
+
+        // The child shares the listening socket and keeps serving on it for a while after the
+        // server process has exited, as PHP CLI server workers do once orphaned.
+        $server = new class(port: $port) extends RemoteWebServer
+        {
+            /** {@inheritDoc} */
+            #[\Override]
+            protected function createWebServerProcess(): Process
+            {
+                return new Process([PHP_BINARY, '-r', <<<'PHP'
+                    $socket = stream_socket_server('tcp://127.0.0.1:'.$argv[1]);
+                    $parent = getmypid();
+                    $serve = static function () use ($socket) {
+                        if ($connection = @stream_socket_accept($socket, 0.01)) {
+                            fclose($connection);
+                        }
+                    };
+
+                    if (pcntl_fork() === 0) {
+                        while (posix_getppid() === $parent) {
+                            $serve();
+                        }
+
+                        $deadline = hrtime(true) + 500_000_000;
+
+                        while (hrtime(true) < $deadline) {
+                            $serve();
+                        }
+
+                        exit(0);
+                    }
+
+                    while (true) {
+                        $serve();
+                    }
+                    PHP, '--', (string) $this->port]);
+            }
+        };
+
+        $server->start();
+        $server->stop();
+
+        $this->assertFalse($this->isListening($port), 'The port was still bound after the server stopped.');
+    }
+
+    /** @test */
+    public function it_does_not_wait_on_the_port_when_stopping_a_server_that_already_stopped()
+    {
+        $port = $this->getAvailablePort();
+
+        $server = new class(port: $port) extends RemoteWebServer
+        {
+            /** {@inheritDoc} */
+            #[\Override]
+            protected function createWebServerProcess(): Process
+            {
+                return RemoteWebServerTest::listeningProcess($this->port);
+            }
+        };
+
+        $server->start();
+        $server->stop();
+
+        // Another server has since bound the port, as when the shutdown handler of a stale
+        // server runs after a new server has started on the same port.
+        $other = static::listeningProcess($port);
+        $other->start();
+
+        try {
+            $deadline = hrtime(true) + 5_000_000_000;
+
+            while (! $this->isListening($port) && hrtime(true) < $deadline) {
+                usleep(10_000);
+            }
+
+            $this->assertTrue($this->isListening($port), 'Unable to start another server on the released port.');
+
+            $startedAt = hrtime(true);
+
+            $server->stop();
+
+            $this->assertLessThan(1_000_000_000, hrtime(true) - $startedAt);
+        } finally {
+            $other->stop();
+        }
+    }
+
+    /**
+     * Create a process that serves on the given port until stopped.
+     *
+     * @param  int  $port
+     * @return \Symfony\Component\Process\Process
+     */
+    public static function listeningProcess(int $port): Process
+    {
+        return new Process([PHP_BINARY, '-r', <<<'PHP'
+            $socket = stream_socket_server('tcp://127.0.0.1:'.$argv[1]);
+
+            while (true) {
+                if ($connection = @stream_socket_accept($socket, 1)) {
+                    fclose($connection);
+                }
+            }
+            PHP, '--', (string) $port]);
+    }
+
+    /**
+     * Determine if a server is accepting connections on the given port.
+     *
+     * @param  int  $port
+     * @return bool
+     */
+    private function isListening(int $port): bool
+    {
+        $socket = @fsockopen('127.0.0.1', $port, $errorNumber, $errorString, 0.1);
+
+        if ($socket === false) {
+            return false;
+        }
+
+        fclose($socket);
+
+        return true;
+    }
+
+    /**
      * Get an available TCP port on the local machine.
      *
      * @return int
