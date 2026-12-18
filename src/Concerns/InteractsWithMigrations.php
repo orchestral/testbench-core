@@ -82,7 +82,14 @@ trait InteractsWithMigrations
         }
 
         /** @var array<string, mixed>|string $paths */
-        $migrator = new MigrateProcessor($this, $this->resolvePackageMigrationsOptions($paths));
+        $options = $this->resolvePackageMigrationsOptions($paths);
+
+        /** @var string|null $connection */
+        $connection = $options['--database'] ?? null;
+
+        $this->usesParallelTestingDatabase($app, $connection);
+
+        $migrator = new MigrateProcessor($this, $options);
         $migrator->up();
 
         array_unshift($this->cachedTestMigratorProcessors, $migrator);
