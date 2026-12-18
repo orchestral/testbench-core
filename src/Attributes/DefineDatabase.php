@@ -14,11 +14,11 @@ final class DefineDatabase implements ActionableContract, AfterEachContract, Bef
     /**
      * Construct a new attribute.
      *
-     * @param  string  $method
+     * @param  \Closure|string  $method
      * @param  bool  $defer
      */
     public function __construct(
-        public string $method,
+        public Closure|string $method,
         public bool $defer = true
     ) {}
 
@@ -48,7 +48,7 @@ final class DefineDatabase implements ActionableContract, AfterEachContract, Bef
      * Handle the attribute.
      *
      * @param  \Illuminate\Foundation\Application  $app
-     * @param  \Closure(string, array<int, mixed>):void  $action
+     * @param  \Closure(\Closure|string, array<int, mixed>):void  $action
      * @return \Closure|null
      */
     public function handle($app, Closure $action): ?Closure
