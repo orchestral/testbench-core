@@ -93,9 +93,9 @@ trait HandlesDatabases
      * Use a separate database for each parallel testing process on the given connection.
      *
      * Laravel's parallel testing only does this for the default connection, and only for tests using
-     * `RefreshDatabase`, `DatabaseMigrations`, `DatabaseTransactions` or `DatabaseTruncation`. Call it from
-     * `defineEnvironment()` for tests that run their own migrations, such as through `loadMigrationsFrom()`.
-     * The database is dropped and recreated the first time the current process uses it.
+     * `RefreshDatabase`, `DatabaseMigrations`, `DatabaseTransactions` or `DatabaseTruncation`. It is called
+     * automatically by `loadMigrationsFrom()`; call it from `defineEnvironment()` for tests that build their
+     * schema another way. The database is dropped and recreated the first time the current process uses it.
      *
      * @param  \Illuminate\Foundation\Application  $app
      * @param  string|null  $connection
@@ -127,25 +127,27 @@ trait HandlesDatabases
         /** @var string|null $database */
         $database = $config->get("database.connections.{$connection}.database");
 
-        if (empty($database) || $database === ':memory:') {
+        $suffix = '_test_'.ParallelTesting::token();
+
+        if (empty($database) || $database === ':memory:' || str_ends_with($database, $suffix)) {
             return;
         }
 
-        $testDatabase = "{$database}_test_".ParallelTesting::token();
+        $testDatabase = $database.$suffix;
+
+        /** @var \Illuminate\Database\DatabaseManager $db */
+        $db = $app->make('db');
 
         if (! isset(static::$parallelTestingDatabases[$testDatabase])) {
-            /** @var \Illuminate\Database\DatabaseManager $db */
-            $db = $app->make('db');
-
             $schema = $db->connection($connection)->getSchemaBuilder();
 
             $schema->dropDatabaseIfExists($testDatabase);
             $schema->createDatabase($testDatabase);
 
-            $db->purge($connection);
-
             static::$parallelTestingDatabases[$testDatabase] = true;
         }
+
+        $db->purge($connection);
 
         $config->set("database.connections.{$connection}.database", $testDatabase);
 
