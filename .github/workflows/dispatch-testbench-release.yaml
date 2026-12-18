@@ -2,7 +2,7 @@ name: dispatch-testbench-release
 
 # Notify orchestra/testbench so it can prepare the matching release (see its bump-testbench-core.yaml).
 # Requires the orchestral GitHub App (installed on orchestral/testbench with "Contents: read & write"):
-# - TESTBENCH_APP_ID variable
+# - TESTBENCH_APP_CLIENT_ID variable
 # - TESTBENCH_APP_PRIVATE_KEY secret
 
 on:
@@ -20,9 +20,9 @@ jobs:
     steps:
       - name: Generate GitHub App token
         id: app-token
-        uses: actions/create-github-app-token@v2
+        uses: actions/create-github-app-token@v3
         with:
-          app-id: ${{ vars.TESTBENCH_APP_ID }}
+          client-id: ${{ vars.TESTBENCH_APP_CLIENT_ID }}
           private-key: ${{ secrets.TESTBENCH_APP_PRIVATE_KEY }}
           owner: orchestral
           repositories: testbench
