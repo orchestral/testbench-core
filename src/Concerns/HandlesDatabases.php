@@ -4,10 +4,16 @@ namespace Orchestra\Testbench\Concerns;
 
 use Closure;
 use Illuminate\Database\Events\DatabaseRefreshed;
+use Illuminate\Foundation\Testing\DatabaseMigrations;
+use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Foundation\Testing\DatabaseTruncation;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\ParallelTesting;
 use Orchestra\Testbench\Attributes\DefineDatabase;
 use Orchestra\Testbench\Attributes\WithMigration;
 use Orchestra\Testbench\Features\TestingFeature;
 
+use function Orchestra\Testbench\in_parallel_testing;
 use function Orchestra\Testbench\laravel_or_fail;
 
 /**
@@ -15,6 +21,13 @@ use function Orchestra\Testbench\laravel_or_fail;
  */
 trait HandlesDatabases
 {
+    /**
+     * The parallel testing databases created by the current process.
+     *
+     * @var array<string, true>
+     */
+    protected static array $parallelTestingDatabases = [];
+
     /**
      * Setup database requirements.
      *
@@ -74,6 +87,79 @@ trait HandlesDatabases
         $database = $config->get("database.connections.{$connection}");
 
         return ! \is_null($database) && $database['driver'] === 'sqlite' && $database['database'] == ':memory:';
+    }
+
+    /**
+     * Use a separate database for each parallel testing process on the given connection.
+     *
+     * Laravel's parallel testing only does this for the default connection, and only for tests using
+     * `RefreshDatabase`, `DatabaseMigrations`, `DatabaseTransactions` or `DatabaseTruncation`. It is called
+     * automatically by `loadMigrationsFrom()`; call it from `defineEnvironment()` for tests that build their
+     * schema another way. The database is dropped and recreated the first time the current process uses it.
+     *
+     * @param  \Illuminate\Foundation\Application  $app
+     * @param  string|null  $connection
+     * @return void
+     */
+    protected function usesParallelTestingDatabase($app, ?string $connection = null): void
+    {
+        if (! in_parallel_testing() || ParallelTesting::option('without_databases')) {
+            return;
+        }
+
+        /** @var \Illuminate\Contracts\Config\Repository $config */
+        $config = $app->make('config');
+
+        /** @var string $default */
+        $default = $config->get('database.default');
+
+        $connection ??= $default;
+
+        // Laravel's parallel testing already switches the default connection for these tests.
+        if ($connection === $default) {
+            foreach ([RefreshDatabase::class, DatabaseMigrations::class, DatabaseTransactions::class, DatabaseTruncation::class] as $trait) {
+                if (static::usesTestingConcern($trait)) {
+                    return;
+                }
+            }
+        }
+
+        /** @var string|null $database */
+        $database = $config->get("database.connections.{$connection}.database");
+
+        $suffix = '_test_'.ParallelTesting::token();
+
+        if (empty($database) || $database === ':memory:' || str_ends_with($database, $suffix)) {
+            return;
+        }
+
+        $testDatabase = $database.$suffix;
+
+        /** @var \Illuminate\Database\DatabaseManager $db */
+        $db = $app->make('db');
+
+        if (! isset(static::$parallelTestingDatabases[$testDatabase])) {
+            $schema = $db->connection($connection)->getSchemaBuilder();
+
+            $schema->dropDatabaseIfExists($testDatabase);
+            $schema->createDatabase($testDatabase);
+
+            static::$parallelTestingDatabases[$testDatabase] = true;
+        }
+
+        $db->purge($connection);
+
+        $config->set("database.connections.{$connection}.database", $testDatabase);
+
+        /** @var string|null $url */
+        $url = $config->get("database.connections.{$connection}.url");
+
+        if (! empty($url)) {
+            $config->set(
+                "database.connections.{$connection}.url",
+                preg_replace('/^(.*)(\/[\w-]*)(\??.*)$/', "$1/{$testDatabase}$3", $url),
+            );
+        }
     }
 
     /**
