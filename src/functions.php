@@ -547,3 +547,24 @@ function in_parallel_testing(): bool
 
     return ! empty($_SERVER['LARAVEL_PARALLEL_TESTING']) && $token;
 }
+
+/**
+ * Tokenize the given value when running via parallel testing.
+ *
+ * @api
+ *
+ * @param  string  $value
+ * @param  bool  $prepend
+ * @return string
+ */
+function tokenize_for_parallel_testing(string $value, bool $prepend = false): string
+{
+    if (! in_parallel_testing()) {
+        return $value;
+    }
+
+    /** @var string|int $token */
+    $token = rescue(fn () => ParallelTesting::token(), $_SERVER['TEST_TOKEN'] ?? null, false);
+
+    return $prepend ? "test_{$token}_{$value}" : "{$value}_test_{$token}";
+}

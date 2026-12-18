@@ -6,7 +6,6 @@ use Illuminate\Filesystem\Filesystem;
 use Illuminate\Foundation\PackageManifest as IlluminatePackageManifest;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\ParallelTesting;
 use Orchestra\Testbench\Contracts\TestCase as TestCaseContract;
 use RuntimeException;
 
@@ -14,6 +13,7 @@ use function Orchestra\Sidekick\Filesystem\join_paths;
 use function Orchestra\Sidekick\is_testbench_cli;
 use function Orchestra\Testbench\in_parallel_testing;
 use function Orchestra\Testbench\package_path;
+use function Orchestra\Testbench\tokenize_for_parallel_testing;
 
 /**
  * @api
@@ -44,7 +44,7 @@ class PackageManifest extends IlluminatePackageManifest
     public function __construct(Filesystem $files, $basePath, $manifestPath, $testbench = null)
     {
         if ($testbench instanceof TestCaseContract && in_parallel_testing()) {
-            $manifestPath = join_paths(\dirname($manifestPath), 'test_'.ParallelTesting::token().'_packages.php');
+            $manifestPath = join_paths(\dirname($manifestPath), tokenize_for_parallel_testing('packages.php', prepend: true));
         }
 
         parent::__construct($files, $basePath, $manifestPath);
