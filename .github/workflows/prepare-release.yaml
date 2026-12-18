@@ -1,0 +1,116 @@
+name: prepare-release
+
+# Opens (or updates) a "Release vX.Y.Z" PR against the given branch, adding a CHANGELOG-{major}.x.md entry generated
+# from the merged PRs and the minimum supported dependencies since the last release.
+# Edit the entry on the PR if needed: merging it tags and publishes the release (see release.yaml).
+#
+# The release branch is the one picked in "Use workflow from" (github.ref_name).
+# Run it with: gh workflow run prepare-release.yaml --ref 7.x -f bump=minor
+
+on:
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: 'Version to bump'
+        required: true
+        type: choice
+        default: minor
+        options:
+          - minor
+          - patch
+
+permissions:
+  contents: read
+
+concurrency:
+  group: prepare-release-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+
+    env:
+      BRANCH: ${{ github.ref_name }}
+      PR_BRANCH: chore/release-${{ github.ref_name }}
+
+    steps:
+      - name: Ensure a release branch is selected
+        if: github.ref_type != 'branch' || !endsWith(github.ref_name, '.x')
+        run: |
+          echo "::error::Run this workflow from a release branch (e.g. 7.x), not '${GITHUB_REF_NAME}'."
+          exit 1
+
+      # A GitHub App token (rather than GITHUB_TOKEN) lets the generated PR trigger the test workflows.
+      # Requires the TESTBENCH_APP_CLIENT_ID variable and TESTBENCH_APP_PRIVATE_KEY secret.
+      - name: Generate GitHub App token
+        id: app-token
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.TESTBENCH_APP_CLIENT_ID }}
+          private-key: ${{ secrets.TESTBENCH_APP_PRIVATE_KEY }}
+
+      - name: Checkout tooling
+        uses: actions/checkout@v7
+        with:
+          path: tooling
+          sparse-checkout: .github/scripts
+
+      # Full history and tags: the changelog lists the PRs merged since the last release tag.
+      - name: Checkout ${{ github.ref_name }}
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.ref_name }}
+          path: package
+          fetch-depth: 0
+          token: ${{ steps.app-token.outputs.token }}
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          coverage: none
+
+      - name: Update changelog
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: php tooling/.github/scripts/prepare-release.php "${{ inputs.bump }}" "$BRANCH" package "$RUNNER_TEMP/notes.md"
+
+      - name: Commit changelog
+        working-directory: package
+        env:
+          VERSION: ${{ steps.release.outputs.version }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git checkout -b "$PR_BRANCH"
+          git commit -am "Release ${VERSION}"
+
+      - name: Open pull request
+        working-directory: package
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          VERSION: ${{ steps.release.outputs.version }}
+          PREVIOUS: ${{ steps.release.outputs.previous }}
+        run: |
+          git push --force origin "$PR_BRANCH"
+
+          title="[${BRANCH}] Release v${VERSION}"
+          {
+            cat "$RUNNER_TEMP/notes.md"
+            echo
+            echo "---"
+            echo
+            echo "Generated from the PRs merged since [v${PREVIOUS}](https://github.com/${GITHUB_REPOSITORY}/compare/v${PREVIOUS}...${BRANCH}). Edit \`CHANGELOG\` on this branch if needed."
+            echo
+            echo "Merging this PR tags \`v${VERSION}\` and publishes the GitHub release using the changelog entry."
+          } > "$RUNNER_TEMP/body.md"
+
+          state=$(gh pr view "$PR_BRANCH" --json state --jq .state 2>/dev/null || true)
+          if [ "$state" = "OPEN" ]; then
+            gh pr edit "$PR_BRANCH" --title "$title" --body-file "$RUNNER_TEMP/body.md"
+          else
+            gh pr create --base "$BRANCH" --head "$PR_BRANCH" --title "$title" --body-file "$RUNNER_TEMP/body.md"
+          fi
