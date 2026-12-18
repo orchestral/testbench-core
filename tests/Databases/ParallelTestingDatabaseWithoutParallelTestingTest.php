@@ -3,11 +3,10 @@
 namespace Orchestra\Testbench\Tests\Databases;
 
 use Orchestra\Testbench\TestCase;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 
-/**
- * @group without-parallel
- */
+#[Group('without-parallel')]
 class ParallelTestingDatabaseWithoutParallelTestingTest extends TestCase
 {
     /** {@inheritDoc} */
