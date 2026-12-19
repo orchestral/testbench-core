@@ -33,20 +33,27 @@ class TestCaseTest extends TestCase
             //
         };
 
-        $app = $testbench->createApplication();
+        try {
+            $app = $testbench->createApplication();
 
-        $this->assertInstanceOf(Application::class, $app);
-        $this->assertEquals('UTC', date_default_timezone_get());
-        $this->assertEquals('testing', $app['env']);
-        $this->assertSame('testing', $app->environment());
-        $this->assertTrue($app->runningUnitTests());
-        $this->assertInstanceOf(ConfigRepository::class, $app['config']);
+            $this->assertInstanceOf(Application::class, $app);
+            $this->assertEquals('UTC', date_default_timezone_get());
+            $this->assertEquals('testing', $app['env']);
+            $this->assertSame('testing', $app->environment());
+            $this->assertTrue($app->runningUnitTests());
+            $this->assertInstanceOf(ConfigRepository::class, $app['config']);
 
-        $this->assertInstanceOf(TestCaseContract::class, $testbench);
-        $this->assertTrue($testbench->isRunningTestCase());
-        $this->assertFalse($testbench->isRunningTestCaseUsingPest());
+            $this->assertInstanceOf(TestCaseContract::class, $testbench);
+            $this->assertTrue($testbench->isRunningTestCase());
+            $this->assertFalse($testbench->isRunningTestCaseUsingPest());
 
-        $app->terminate();
+            $app->terminate();
+        } finally {
+            // The anonymous test case shares the static caches of `Orchestra\Testbench\TestCase` (such as the
+            // cached trait uses), and PHPUnit never runs its class teardown, so flush them here to avoid
+            // leaking into the next test case running in the same process (e.g. a parallel testing worker).
+            $testbench::tearDownAfterClass();
+        }
     }
 
     #[Test]

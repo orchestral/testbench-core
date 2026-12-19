@@ -10,7 +10,6 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Migrations\Migrator;
 use Illuminate\Database\Schema\Builder as SchemaBuilder;
 use Illuminate\Foundation\Bootstrap\HandleExceptions;
-use Illuminate\Foundation\Bootstrap\LoadEnvironmentVariables;
 use Illuminate\Foundation\Bootstrap\RegisterProviders;
 use Illuminate\Foundation\Console\AboutCommand;
 use Illuminate\Foundation\Console\ChannelListCommand;
@@ -36,6 +35,7 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\Validator;
 use Illuminate\View\Component;
 use Laravel\Prompts\Prompt;
+use Orchestra\Testbench\Bootstrap\LoadEnvironmentVariables;
 use Orchestra\Testbench\Concerns\CreatesApplication;
 use Orchestra\Testbench\Console\Commander;
 use Orchestra\Testbench\Contracts\Config as ConfigContract;
@@ -142,7 +142,7 @@ class Application
         $basePath = $config['laravel'] ?? static::applicationBasePath();
 
         return (new static($config['laravel'], $resolvingCallback))->configure(array_merge($options, [
-            'load_environment_variables' => is_file("{$basePath}/.env"),
+            'load_environment_variables' => ! \is_null(LoadEnvironmentVariables::resolveEnvironmentFile($basePath)),
             'extra' => $config->getExtraAttributes(),
         ]));
     }
