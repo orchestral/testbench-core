@@ -468,7 +468,18 @@ function fix(string $file): bool
     if (! empty($missing)) {
         $statements = implode('', array_map(static fn ($name) => 'use '.PHPUNIT_ATTRIBUTE_NAMESPACE.$name.";\n", $missing));
 
-        if (preg_match_all('/^use\s+(?!function\s|const\s)[^;]+;\n/m', $output, $uses, PREG_OFFSET_CAPTURE)) {
+        // Only look at the file header, so `use` lines inside strings or heredocs further down are never matched.
+        $header = $output;
+
+        foreach (PhpToken::tokenize($output) as $token) {
+            if ($token->is([T_CLASS, T_TRAIT, T_INTERFACE, T_ENUM, T_ATTRIBUTE, T_DOC_COMMENT, T_ABSTRACT, T_FINAL, T_READONLY])) {
+                $header = substr($output, 0, $token->pos);
+
+                break;
+            }
+        }
+
+        if (preg_match_all('/^use\s+(?!function\s|const\s)[^;]+;\n/m', $header, $uses, PREG_OFFSET_CAPTURE)) {
             $last = end($uses[0]);
             $offset = $last[1] + strlen($last[0]);
             $output = substr($output, 0, $offset).$statements.substr($output, $offset);
