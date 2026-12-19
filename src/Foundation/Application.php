@@ -7,13 +7,13 @@ use Illuminate\Console\Scheduling\ScheduleListCommand;
 use Illuminate\Console\Signals;
 use Illuminate\Database\Schema\Builder as SchemaBuilder;
 use Illuminate\Foundation\Bootstrap\HandleExceptions;
-use Illuminate\Foundation\Bootstrap\LoadEnvironmentVariables;
 use Illuminate\Foundation\Console\RouteListCommand;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Queue\Queue;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
 use Illuminate\View\Component;
+use Orchestra\Testbench\Bootstrap\LoadEnvironmentVariables;
 use Orchestra\Testbench\Bootstrap\RegisterProviders;
 use Orchestra\Testbench\Concerns\CreatesApplication;
 use Orchestra\Testbench\Contracts\Config as ConfigContract;
@@ -124,7 +124,7 @@ class Application
         $basePath = $config['laravel'] ?? static::applicationBasePath();
 
         return (new static($config['laravel'], $resolvingCallback))->configure(array_merge($options, [
-            'load_environment_variables' => is_file("{$basePath}/.env"),
+            'load_environment_variables' => ! \is_null(LoadEnvironmentVariables::resolveEnvironmentFile($basePath)),
             'extra' => $config->getExtraAttributes(),
         ]));
     }
