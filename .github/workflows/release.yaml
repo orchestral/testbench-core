@@ -1,0 +1,78 @@
+name: release
+
+# Tags and publishes a GitHub release when a PR opened by prepare-release.yaml is merged.
+# Release notes are the latest entry of the CHANGELOG-{major}.x.md changed by the PR (without the version heading and date).
+#
+# The release is published with a GitHub App token (rather than GITHUB_TOKEN) so that it triggers
+# dispatch-testbench-release.yaml, which notifies orchestra/testbench.
+# Requires the TESTBENCH_APP_CLIENT_ID variable and TESTBENCH_APP_PRIVATE_KEY secret.
+
+on:
+  pull_request:
+    types: [closed]
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    if: >-
+      github.event.pull_request.merged &&
+      startsWith(github.event.pull_request.head.ref, 'chore/release-') &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+
+    env:
+      TARGET: ${{ github.event.pull_request.merge_commit_sha }}
+      LATEST: ${{ github.event.pull_request.base.ref == github.event.repository.default_branch }}
+
+    steps:
+      - name: Generate GitHub App token
+        id: app-token
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.TESTBENCH_APP_CLIENT_ID }}
+          private-key: ${{ secrets.TESTBENCH_APP_PRIVATE_KEY }}
+
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.merge_commit_sha }}
+          fetch-depth: 2
+
+      - name: Extract release notes
+        id: notes
+        run: |
+          changelog=$(git diff --name-only HEAD^ HEAD | grep -m1 -E '^CHANGELOG-[0-9]+\.x\.md$' || true)
+
+          if [ -z "$changelog" ]; then
+            echo "::error::The merged PR did not change a CHANGELOG-{major}.x.md file."
+            exit 1
+          fi
+
+          version=$(grep -m1 -E '^## [0-9]+\.[0-9]+\.[0-9]+[[:space:]]*$' "$changelog" | sed -E 's/^## ([0-9.]+).*/\1/')
+
+          if [ -z "$version" ]; then
+            echo "::error::Unable to find the latest version in $changelog"
+            exit 1
+          fi
+
+          awk '/^## /{n++; next} n==1' "$changelog" | grep -v '^Released: ' | sed '/./,$!d' > "$RUNNER_TEMP/notes.md"
+          cat "$RUNNER_TEMP/notes.md"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          VERSION: ${{ steps.notes.outputs.version }}
+        run: |
+          if gh release view "v${VERSION}" >/dev/null 2>&1; then
+            echo "::warning::Release v${VERSION} already exists, skipping."
+            exit 0
+          fi
+
+          gh release create "v${VERSION}" \
+            --target "$TARGET" \
+            --title "v${VERSION}" \
+            --notes-file "$RUNNER_TEMP/notes.md" \
+            --latest="$LATEST"
