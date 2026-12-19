@@ -4,10 +4,13 @@ namespace Orchestra\Testbench\Tests\Foundation;
 
 use Orchestra\Testbench\Foundation\Env;
 use Orchestra\Testbench\Tests\TestCase;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\Test;
 
 /**
  * @group phpunit-configuration
  */
+#[Group('phpunit-configuration')]
 class EnvTest extends TestCase
 {
     /** {@inheritDoc} */
@@ -27,6 +30,7 @@ class EnvTest extends TestCase
     }
 
     /** @test */
+    #[Test]
     public function it_can_determined_has_env_values()
     {
         $_ENV['TESTING_TRUE_EXAMPLE'] = true;
@@ -48,6 +52,7 @@ class EnvTest extends TestCase
     }
 
     /** @test */
+    #[Test]
     public function it_can_correctly_forward_env_values()
     {
         $_ENV['TESTING_TRUE_EXAMPLE'] = true;

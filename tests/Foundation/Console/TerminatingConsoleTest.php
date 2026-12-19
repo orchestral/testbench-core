@@ -4,10 +4,12 @@ namespace Orchestra\Testbench\Tests\Foundation\Console;
 
 use Orchestra\Testbench\Foundation\Console\TerminatingConsole;
 use Orchestra\Testbench\PHPUnit\TestCase;
+use PHPUnit\Framework\Attributes\Test;
 
 class TerminatingConsoleTest extends TestCase
 {
     /** @test */
+    #[Test]
     public function it_can_handle_terminating_callbacks_on_terminal()
     {
         $this->assertFalse(isset($_SERVER['TerminatingConsole.before']));

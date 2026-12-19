@@ -7,12 +7,14 @@ use Illuminate\Foundation\Application;
 use Orchestra\Testbench\Contracts\TestCase as TestCaseContract;
 use Orchestra\Testbench\Foundation\Env;
 use Orchestra\Testbench\PHPUnit\TestCase;
+use PHPUnit\Framework\Attributes\Test;
 
 use function Orchestra\Testbench\container;
 
 class TestCaseTest extends TestCase
 {
     /** @test */
+    #[Test]
     public function it_can_create_the_testcase()
     {
         $testbench = new class($this->getName()) extends \Orchestra\Testbench\TestCase
@@ -36,6 +38,7 @@ class TestCaseTest extends TestCase
     }
 
     /** @test */
+    #[Test]
     public function it_can_create_a_container()
     {
         $container = container();

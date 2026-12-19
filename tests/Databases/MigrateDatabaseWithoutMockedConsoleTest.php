@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Schema;
 use Orchestra\Testbench\Attributes\WithConfig;
 use Orchestra\Testbench\Concerns\WithWorkbench;
 use Orchestra\Testbench\Tests\TestCase;
+use PHPUnit\Framework\Attributes\Test;
 
 use function Orchestra\Testbench\artisan;
 
@@ -27,6 +28,7 @@ class MigrateDatabaseWithoutMockedConsoleTest extends TestCase
     }
 
     /** @test */
+    #[Test]
     public function it_runs_the_migrations_without_mocked_console()
     {
         $users = DB::table('testbench_users')->where('id', '=', 1)->first();

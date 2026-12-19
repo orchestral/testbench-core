@@ -19,12 +19,14 @@ class AttributeEnvironmentSetupTest extends TestCase
     }
 
     /** @test */
+    #[Test]
     public function it_loads_class_config_helper()
     {
         $this->assertSame('testbench', config('testbench.class'));
     }
 
     /** @test */
+    #[Test]
     #[Define('env', 'firstConfig')]
     public function it_loads_first_config_helper()
     {
@@ -35,6 +37,7 @@ class AttributeEnvironmentSetupTest extends TestCase
     }
 
     /** @test */
+    #[Test]
     #[DefineEnvironment('secondConfig')]
     public function it_loads_second_config_helper()
     {
@@ -45,6 +48,7 @@ class AttributeEnvironmentSetupTest extends TestCase
     }
 
     /** @test */
+    #[Test]
     #[Define('env', 'firstConfig')]
     #[DefineEnvironment('secondConfig')]
     public function it_loads_both_config_helper()
@@ -56,6 +60,7 @@ class AttributeEnvironmentSetupTest extends TestCase
     }
 
     /** @test */
+    #[Test]
     #[Define('foo', 'firstConfig')]
     public function it_doesnt_load_invalid_environment_config()
     {

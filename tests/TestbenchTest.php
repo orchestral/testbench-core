@@ -4,11 +4,13 @@ namespace Orchestra\Testbench\Tests;
 
 use Illuminate\Contracts\Bus\QueueingDispatcher;
 use Illuminate\Queue\Queue;
+use PHPUnit\Framework\Attributes\Test;
 use Workbench\App\Jobs\CustomPayloadJob;
 
 class TestbenchTest extends TestCase
 {
     /** @test */
+    #[Test]
     public function it_can_resolve_uses_testing_concerns()
     {
         $this->assertTrue(static::usesTestingConcern(\Orchestra\Testbench\Concerns\Testing::class));
@@ -20,6 +22,7 @@ class TestbenchTest extends TestCase
      *
      * @define-env registerCustomQueuePayload
      */
+    #[Test]
     public function it_can_handle_custom_queue_payload()
     {
         $dispatcher = $this->app->make(QueueingDispatcher::class);

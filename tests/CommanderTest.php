@@ -5,6 +5,9 @@ namespace Orchestra\Testbench\Tests;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\DB;
 use Orchestra\Testbench\Concerns\Database\InteractsWithSqliteDatabaseFile;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RequiresOperatingSystem;
+use PHPUnit\Framework\Attributes\Test;
 
 use function Orchestra\Testbench\in_parallel_testing;
 use function Orchestra\Testbench\remote;
@@ -12,6 +15,7 @@ use function Orchestra\Testbench\remote;
 /**
  * @requires OS Linux|DAR
  */
+#[RequiresOperatingSystem('Linux|DAR')]
 class CommanderTest extends TestCase
 {
     use InteractsWithSqliteDatabaseFile;
@@ -29,6 +33,8 @@ class CommanderTest extends TestCase
      *
      * @group commander
      */
+    #[Test]
+    #[Group('commander')]
     public function it_can_call_commander_using_cli_and_get_current_version()
     {
         $this->withoutSqliteDatabase(function () {
@@ -44,6 +50,8 @@ class CommanderTest extends TestCase
      *
      * @group commander
      */
+    #[Test]
+    #[Group('commander')]
     public function it_can_call_commander_using_cli_and_get_current_environment()
     {
         $this->withoutSqliteDatabase(function () {
@@ -59,6 +67,8 @@ class CommanderTest extends TestCase
      *
      * @group commander
      */
+    #[Test]
+    #[Group('commander')]
     public function it_output_correct_defaults()
     {
         $this->withoutSqliteDatabase(function () {
@@ -78,6 +88,8 @@ class CommanderTest extends TestCase
      *
      * @group commander
      */
+    #[Test]
+    #[Group('commander')]
     public function it_output_correct_defaults_with_database_file()
     {
         $this->withSqliteDatabase(function () {
@@ -97,6 +109,8 @@ class CommanderTest extends TestCase
      *
      * @group commander
      */
+    #[Test]
+    #[Group('commander')]
     public function it_output_correct_defaults_with_environment_overrides()
     {
         $this->withSqliteDatabase(function () {
@@ -120,6 +134,8 @@ class CommanderTest extends TestCase
      *
      * @group commander
      */
+    #[Test]
+    #[Group('commander')]
     public function it_can_call_commander_using_cli_and_run_migration()
     {
         $this->withSqliteDatabase(function () {
@@ -141,6 +157,8 @@ class CommanderTest extends TestCase
      *
      * @group commander
      */
+    #[Test]
+    #[Group('commander')]
     public function it_can_call_commander_using_cli_and_run_migration_without_default_migration()
     {
         $this->withSqliteDatabase(function () {

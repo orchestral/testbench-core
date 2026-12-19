@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Hash;
 use Orchestra\Testbench\Attributes\DefineDatabase;
 use Orchestra\Testbench\Attributes\WithConfig;
 use Orchestra\Testbench\Tests\TestCase;
+use PHPUnit\Framework\Attributes\Test;
 
 use function Orchestra\Testbench\after_resolving;
 use function Orchestra\Testbench\laravel_migration_path;
@@ -20,6 +21,7 @@ class MigrateWithLaravelTest extends TestCase
      *
      * @define-db loadApplicationMigrations
      */
+    #[Test]
     public function it_loads_the_migrations()
     {
         $now = Carbon::now();
@@ -39,6 +41,7 @@ class MigrateWithLaravelTest extends TestCase
     }
 
     /** @test */
+    #[Test]
     #[DefineDatabase('runApplicationMigrations')]
     public function it_runs_the_migrations()
     {

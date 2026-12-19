@@ -17,12 +17,14 @@ class UsesFrameworkConfigurationTest extends TestCase
     protected $loadEnvironmentVariables = false;
 
     /** @test */
+    #[Test]
     public function it_can_load_using_testbench_configurations()
     {
         $this->assertSame('Orchestra\Testbench\Bootstrap\LoadConfiguration', \get_class($this->app[LoadConfiguration::class]));
     }
 
     /** @test */
+    #[Test]
     #[UsesFrameworkConfiguration]
     public function it_can_load_using_laravel_configurations()
     {

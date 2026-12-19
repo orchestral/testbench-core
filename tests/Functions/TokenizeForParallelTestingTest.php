@@ -3,6 +3,7 @@
 namespace Orchestra\Testbench\Tests\Functions;
 
 use Orchestra\Testbench\Tests\TestCase;
+use PHPUnit\Framework\Attributes\Test;
 
 use function Orchestra\Testbench\tokenize_for_parallel_testing;
 
@@ -32,6 +33,7 @@ class TokenizeForParallelTestingTest extends TestCase
     }
 
     /** @test */
+    #[Test]
     public function it_returns_the_original_value_when_not_in_parallel_testing()
     {
         unset($_SERVER['LARAVEL_PARALLEL_TESTING'], $_SERVER['TEST_TOKEN']);
@@ -41,6 +43,7 @@ class TokenizeForParallelTestingTest extends TestCase
     }
 
     /** @test */
+    #[Test]
     public function it_tokenizes_the_value_when_in_parallel_testing()
     {
         $_SERVER['LARAVEL_PARALLEL_TESTING'] = 1;

@@ -7,6 +7,8 @@ use Orchestra\Testbench\Concerns\WithWorkbench;
 use Orchestra\Testbench\Contracts\Config as ConfigContract;
 use Orchestra\Testbench\Foundation\Config;
 use Orchestra\Testbench\Workbench\Workbench;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
 
 class WithWorkbenchTest extends TestCase
 {
@@ -14,6 +16,7 @@ class WithWorkbenchTest extends TestCase
     use WithWorkbench;
 
     /** @test */
+    #[Test]
     public function it_can_be_resolved()
     {
         $cachedConfig = Workbench::configuration();
@@ -31,6 +34,7 @@ class WithWorkbenchTest extends TestCase
     }
 
     /** @test */
+    #[Test]
     public function it_can_be_manually_resolved()
     {
         $cachedConfig = static::cachedConfigurationForWorkbench();
@@ -45,6 +49,7 @@ class WithWorkbenchTest extends TestCase
     }
 
     /** @test */
+    #[Test]
     public function it_can_auto_detect_packages_via_bootstrap_providers_file()
     {
         $loadedProviders = collect($this->app->getLoadedProviders())->keys()->all();
@@ -55,6 +60,7 @@ class WithWorkbenchTest extends TestCase
     /**
      * @test
      */
+    #[Test]
     public function it_can_resolve_user_model_from_workbench()
     {
         $this->assertSame('Workbench\App\Models\User', config('auth.providers.users.model'));
@@ -65,6 +71,8 @@ class WithWorkbenchTest extends TestCase
      *
      * @dataProvider seedersDataProvider
      */
+    #[Test]
+    #[DataProvider('seedersDataProvider')]
     public function it_can_merge_seeders_with_illuminate_database_refresh(
         bool $seed,
         string|false $seeder,

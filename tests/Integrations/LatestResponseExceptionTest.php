@@ -7,10 +7,12 @@ use Illuminate\Auth\Access\Response;
 use Illuminate\Support\Facades\Route;
 use Orchestra\Testbench\Attributes\WithConfig;
 use Orchestra\Testbench\Tests\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * @covers \Orchestra\Testbench\TestCase::onNotSuccessfulTest
  */
+#[CoversClass(\Orchestra\Testbench\TestCase::class)]
 #[WithConfig('app.debug', false)]
 class LatestResponseExceptionTest extends TestCase
 {

@@ -7,6 +7,7 @@ use Illuminate\Foundation\Application;
 use Orchestra\Sidekick\Env;
 use Orchestra\Testbench\Bootstrap\LoadEnvironmentVariables;
 use Orchestra\Testbench\Tests\TestCase;
+use PHPUnit\Framework\Attributes\Test;
 
 use function Orchestra\Sidekick\Filesystem\join_paths;
 
@@ -49,6 +50,7 @@ class LoadEnvironmentVariablesTest extends TestCase
     }
 
     /** @test */
+    #[Test]
     public function it_returns_null_when_no_environment_file_exists()
     {
         $this->assertNull(LoadEnvironmentVariables::resolveEnvironmentFile($this->environmentPath));
@@ -59,6 +61,7 @@ class LoadEnvironmentVariablesTest extends TestCase
     }
 
     /** @test */
+    #[Test]
     public function it_resolves_the_environment_file_when_not_in_parallel_testing()
     {
         $this->runOutsideParallelTesting();
@@ -70,6 +73,7 @@ class LoadEnvironmentVariablesTest extends TestCase
     }
 
     /** @test */
+    #[Test]
     public function it_prefers_the_tokenized_environment_file_when_in_parallel_testing()
     {
         $this->runInParallelTesting();
@@ -81,6 +85,7 @@ class LoadEnvironmentVariablesTest extends TestCase
     }
 
     /** @test */
+    #[Test]
     public function it_falls_back_to_the_environment_file_when_in_parallel_testing()
     {
         $this->runInParallelTesting();
@@ -91,6 +96,7 @@ class LoadEnvironmentVariablesTest extends TestCase
     }
 
     /** @test */
+    #[Test]
     public function it_loads_the_tokenized_environment_file_when_in_parallel_testing()
     {
         $this->runInParallelTesting();
@@ -108,6 +114,7 @@ class LoadEnvironmentVariablesTest extends TestCase
     }
 
     /** @test */
+    #[Test]
     public function it_loads_the_environment_file_when_tokenized_file_is_missing_in_parallel_testing()
     {
         $this->runInParallelTesting();

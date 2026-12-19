@@ -4,6 +4,7 @@ namespace Orchestra\Testbench\Tests\Integrations;
 
 use Illuminate\Routing\Router;
 use Orchestra\Testbench\Tests\TestCase;
+use PHPUnit\Framework\Attributes\Test;
 use Workbench\App\Http\Controllers\ExampleController;
 
 class RouteTest extends TestCase
@@ -45,6 +46,7 @@ class RouteTest extends TestCase
     }
 
     /** @test */
+    #[Test]
     public function it_can_resolve_get_routes()
     {
         $crawler = $this->call('GET', 'hello');
@@ -57,6 +59,7 @@ class RouteTest extends TestCase
     }
 
     /** @test */
+    #[Test]
     public function it_can_resolve_get_routes_with_prefixes()
     {
         $crawler = $this->call('GET', 'boss/hello');
@@ -69,6 +72,7 @@ class RouteTest extends TestCase
     }
 
     /** @test */
+    #[Test]
     public function it_can_resolve_resource_controller()
     {
         $response = $this->call('GET', 'foo');
@@ -78,6 +82,7 @@ class RouteTest extends TestCase
     }
 
     /** @test */
+    #[Test]
     public function it_can_resolve_domain_route()
     {
         $response = $this->get('http://api.localhost/hello');
@@ -87,6 +92,7 @@ class RouteTest extends TestCase
     }
 
     /** @test */
+    #[Test]
     public function it_can_resolve_name_routes()
     {
         $this->app['router']->get('passthrough', function () {
@@ -100,6 +106,7 @@ class RouteTest extends TestCase
     }
 
     /** @test */
+    #[Test]
     public function it_can_handle_route_throwing_exception()
     {
         $this->app['router']->get('bad-route', function () {

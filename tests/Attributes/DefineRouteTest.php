@@ -7,10 +7,12 @@ use Illuminate\Routing\Router;
 use Mockery as m;
 use Orchestra\Testbench\Attributes\DefineRoute;
 use Orchestra\Testbench\PHPUnit\TestCase;
+use PHPUnit\Framework\Attributes\Test;
 
 class DefineRouteTest extends TestCase
 {
     /** @test */
+    #[Test]
     public function it_can_resolve_definition()
     {
         $attribute = new DefineRoute('defineCallback');
@@ -20,6 +22,7 @@ class DefineRouteTest extends TestCase
     }
 
     /** @test */
+    #[Test]
     public function it_can_handle_definition()
     {
         $attribute = new DefineRoute('defineCallback');

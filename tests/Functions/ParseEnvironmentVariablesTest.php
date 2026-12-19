@@ -3,12 +3,14 @@
 namespace Orchestra\Testbench\Tests\Functions;
 
 use Orchestra\Testbench\Tests\TestCase;
+use PHPUnit\Framework\Attributes\Test;
 
 use function Orchestra\Testbench\parse_environment_variables;
 
 class ParseEnvironmentVariablesTest extends TestCase
 {
     /** @test */
+    #[Test]
     public function it_can_parse_environment_variables()
     {
         $given = [
