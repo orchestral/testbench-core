@@ -9,6 +9,7 @@ use Illuminate\Filesystem\Filesystem;
 use Illuminate\Foundation\Application as LaravelApplication;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
+use Orchestra\Testbench\Bootstrap\LoadEnvironmentVariables;
 use Orchestra\Testbench\Foundation\Application as Testbench;
 use Orchestra\Testbench\Foundation\Bootstrap\LoadMigrationsFromArray;
 use Orchestra\Testbench\Foundation\Config;
@@ -144,7 +145,7 @@ class Commander
 
             $filesystem = new Filesystem;
 
-            $hasEnvironmentFile = static fn () => is_file(join_paths($APP_BASE_PATH, '.env'));
+            $hasEnvironmentFile = static fn () => ! \is_null(LoadEnvironmentVariables::resolveEnvironmentFile($APP_BASE_PATH));
 
             tap(
                 static::$testbench::createVendorSymlink($APP_BASE_PATH, $VENDOR_PATH),
