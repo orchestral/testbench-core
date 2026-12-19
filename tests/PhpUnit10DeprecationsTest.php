@@ -4,15 +4,21 @@ namespace Orchestra\Testbench\Tests;
 
 use Illuminate\Support\Facades\Log;
 use Orchestra\Testbench\Exceptions\DeprecatedException;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RequiresPhpunit;
+use PHPUnit\Framework\Attributes\Test;
 
 /**
  * @group deprecations
  *
  * @requires PHPUnit >= 10
  */
+#[Group('deprecations')]
+#[RequiresPhpunit('>= 10')]
 class PhpUnit10DeprecationsTest extends TestCase
 {
     /** @test */
+    #[Test]
     public function handle_php81_deprecations_using_logs()
     {
         Log::shouldReceive('channel')
@@ -30,6 +36,7 @@ class PhpUnit10DeprecationsTest extends TestCase
      *
      * @define-env defineConvertDeprecationsToExceptions
      */
+    #[Test]
     public function handle_php81_deprecations_using_laravel_exception()
     {
         $this->expectException(DeprecatedException::class);

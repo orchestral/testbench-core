@@ -6,10 +6,13 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Orchestra\Sidekick\UndefinedValue;
 use Orchestra\Testbench\TestCase;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\Test;
 
 /**
  * @group without-parallel
  */
+#[Group('without-parallel')]
 class MigrateWithParallelTestingDatabaseTest extends TestCase
 {
     /**
@@ -91,6 +94,7 @@ class MigrateWithParallelTestingDatabaseTest extends TestCase
     }
 
     /** @test */
+    #[Test]
     public function it_migrates_a_database_for_each_parallel_testing_process()
     {
         $this->assertSame("{$this->databasePath}_test_9999", config('database.connections.file.database'));
@@ -99,6 +103,7 @@ class MigrateWithParallelTestingDatabaseTest extends TestCase
     }
 
     /** @test */
+    #[Test]
     public function it_leaves_the_original_database_untouched()
     {
         config(['database.connections.original' => [

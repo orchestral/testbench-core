@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Hash;
 use Orchestra\Testbench\Attributes\WithConfig;
 use Orchestra\Testbench\Concerns\WithLaravelMigrations;
 use Orchestra\Testbench\Tests\TestCase;
+use PHPUnit\Framework\Attributes\Test;
 
 #[WithConfig('database.default', 'testing')]
 class MigrateWithLaravelMigrationsUsingDatabaseMigrationsTest extends TestCase
@@ -17,6 +18,7 @@ class MigrateWithLaravelMigrationsUsingDatabaseMigrationsTest extends TestCase
     use WithLaravelMigrations;
 
     /** @test */
+    #[Test]
     public function it_loads_the_migrations()
     {
         $now = Carbon::now();

@@ -5,6 +5,8 @@ namespace Orchestra\Testbench\Tests\Workbench;
 use Orchestra\Testbench\Contracts\Config as ConfigContract;
 use Orchestra\Testbench\Foundation\Config;
 use Orchestra\Testbench\Tests\TestCase;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\Test;
 
 use function Illuminate\Filesystem\join_paths;
 use function Orchestra\Testbench\package_path;
@@ -14,6 +16,7 @@ use function Orchestra\Testbench\workbench_path;
 class HelpersTest extends TestCase
 {
     /** @test */
+    #[Test]
     public function it_can_resolve_workbench()
     {
         $this->instance(ConfigContract::class, new Config([
@@ -52,6 +55,7 @@ class HelpersTest extends TestCase
     }
 
     /** @test */
+    #[Test]
     public function it_can_resolve_workbench_without_bound()
     {
         $this->assertSame([
@@ -81,6 +85,8 @@ class HelpersTest extends TestCase
      *
      * @group workbench
      */
+    #[Test]
+    #[Group('workbench')]
     public function it_can_resolve_workbench_path()
     {
         $expected = realpath(package_path('workbench/database/migrations/2013_07_26_182750_create_testbench_users_table.php'));

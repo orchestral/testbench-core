@@ -6,10 +6,13 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 use Orchestra\Sidekick\UndefinedValue;
 use Orchestra\Testbench\TestCase;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\Test;
 
 /**
  * @group without-parallel
  */
+#[Group('without-parallel')]
 class ParallelTestingDatabaseTest extends TestCase
 {
     /**
@@ -81,6 +84,7 @@ class ParallelTestingDatabaseTest extends TestCase
     }
 
     /** @test */
+    #[Test]
     public function it_uses_a_database_for_each_parallel_testing_process()
     {
         $this->assertSame("{$this->databasePath}_test_9999", config('database.connections.file.database'));
@@ -94,6 +98,7 @@ class ParallelTestingDatabaseTest extends TestCase
     }
 
     /** @test */
+    #[Test]
     public function it_only_recreates_the_database_once_for_each_parallel_testing_process()
     {
         Schema::connection('file')->create('users', static function (Blueprint $table) {
@@ -107,6 +112,7 @@ class ParallelTestingDatabaseTest extends TestCase
     }
 
     /** @test */
+    #[Test]
     public function it_ignores_in_memory_databases()
     {
         $this->assertSame(':memory:', config('database.connections.testing.database'));

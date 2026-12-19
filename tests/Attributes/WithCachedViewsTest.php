@@ -6,6 +6,8 @@ use Illuminate\Contracts\Config\Repository as ConfigRepository;
 use Orchestra\Testbench\Attributes\WithCachedViews;
 use Orchestra\Testbench\Concerns\WithWorkbench;
 use Orchestra\Testbench\TestCase;
+use PHPUnit\Framework\Attributes\Depends;
+use PHPUnit\Framework\Attributes\Test;
 
 use function Orchestra\Testbench\workbench_path;
 
@@ -22,6 +24,7 @@ class WithCachedViewsTest extends TestCase
     }
 
     /** @test */
+    #[Test]
     #[WithCachedViews]
     public function it_can_cached_views()
     {
@@ -36,6 +39,8 @@ class WithCachedViewsTest extends TestCase
      *
      * @depends it_can_cached_views
      */
+    #[Test]
+    #[Depends('it_can_cached_views')]
     public function it_does_not_persist_cache_after_test()
     {
         $compiledPath = realpath($this->getCompiledPathForView('testbench'));

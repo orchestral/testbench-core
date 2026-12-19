@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Orchestra\Testbench\Attributes\WithConfig;
 use Orchestra\Testbench\Tests\TestCase;
+use PHPUnit\Framework\Attributes\Test;
 
 #[WithConfig('database.default', 'testing')]
 class MigrateWithRealpathAndLaravelTest extends TestCase
@@ -28,6 +29,7 @@ class MigrateWithRealpathAndLaravelTest extends TestCase
     }
 
     /** @test */
+    #[Test]
     public function it_runs_the_migrations()
     {
         $users = DB::table('testbench_users')->where('id', '=', 1)->first();

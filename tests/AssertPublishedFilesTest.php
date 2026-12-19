@@ -3,12 +3,14 @@
 namespace Orchestra\Testbench\Tests;
 
 use Orchestra\Testbench\Concerns\InteractsWithPublishedFiles;
+use PHPUnit\Framework\Attributes\Test;
 
 class AssertPublishedFilesTest extends TestCase
 {
     use InteractsWithPublishedFiles;
 
     /** @test */
+    #[Test]
     public function it_can_test_assert_file_contains()
     {
         $this->assertFileContains([
@@ -25,6 +27,7 @@ class AssertPublishedFilesTest extends TestCase
     }
 
     /** @test */
+    #[Test]
     public function it_can_test_assert_file_exists()
     {
         $this->assertFilenameExists('composer.json');
@@ -34,6 +37,7 @@ class AssertPublishedFilesTest extends TestCase
     }
 
     /** @test */
+    #[Test]
     public function it_can_test_assert_migrations_files()
     {
         $this->assertMigrationFileContains([

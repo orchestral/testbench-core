@@ -5,6 +5,9 @@ namespace Orchestra\Testbench\Tests\Foundation\Console;
 use Orchestra\Testbench\Concerns\Database\InteractsWithSqliteDatabaseFile;
 use Orchestra\Testbench\Foundation\TestbenchServiceProvider;
 use Orchestra\Testbench\Tests\TestCase;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RequiresOperatingSystem;
+use PHPUnit\Framework\Attributes\Test;
 
 use function Orchestra\Testbench\in_parallel_testing;
 
@@ -13,6 +16,8 @@ use function Orchestra\Testbench\in_parallel_testing;
  *
  * @group database
  */
+#[RequiresOperatingSystem('Linux|DAR')]
+#[Group('database')]
 class DropSqliteDbCommandTest extends TestCase
 {
     use InteractsWithSqliteDatabaseFile;
@@ -39,6 +44,7 @@ class DropSqliteDbCommandTest extends TestCase
     }
 
     /** @test */
+    #[Test]
     public function it_can_drop_database_using_command()
     {
         $this->withSqliteDatabase(function () {
@@ -53,6 +59,7 @@ class DropSqliteDbCommandTest extends TestCase
     }
 
     /** @test */
+    #[Test]
     public function it_cannot_drop_database_using_command_when_database_doesnt_exists()
     {
         $this->withoutSqliteDatabase(function () {

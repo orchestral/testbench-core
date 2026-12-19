@@ -43,6 +43,7 @@ class RefreshDatabaseUsingEventsTest extends TestCase
     }
 
     /** @test */
+    #[Test]
     public function it_create_database_migrations()
     {
         $this->assertEquals([

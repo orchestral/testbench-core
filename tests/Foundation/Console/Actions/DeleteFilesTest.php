@@ -6,10 +6,12 @@ use Illuminate\Console\View\Components\Factory as ComponentsFactory;
 use Illuminate\Filesystem\Filesystem;
 use Mockery as m;
 use Orchestra\Testbench\Tests\TestCase;
+use PHPUnit\Framework\Attributes\Test;
 
 class DeleteFilesTest extends TestCase
 {
     /** @test */
+    #[Test]
     public function it_can_ensure_directory_exists()
     {
         $filesystem = m::mock(Filesystem::class);

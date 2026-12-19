@@ -7,12 +7,14 @@ use Illuminate\Foundation\Auth\User;
 use Orchestra\Testbench\Concerns\WithWorkbench;
 use Orchestra\Testbench\Factories\UserFactory;
 use Orchestra\Testbench\Tests\TestCase;
+use PHPUnit\Framework\Attributes\Test;
 
 class UserFactoryTest extends TestCase
 {
     use WithWorkbench;
 
     /** @test */
+    #[Test]
     public function it_can_generate_user()
     {
         $user = UserFactory::new()->make();
@@ -25,6 +27,7 @@ class UserFactoryTest extends TestCase
     }
 
     /** @test */
+    #[Test]
     public function it_can_generate_unverified_user()
     {
         $user = UserFactory::new()->unverified()->make();

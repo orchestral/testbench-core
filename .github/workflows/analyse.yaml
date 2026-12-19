@@ -40,6 +40,9 @@ jobs:
       - name: Execute Static Code Analysis
         run: vendor/bin/phpstan analyse
 
+      - name: Verify PHPUnit Annotations and Attributes
+        run: php bin/phpunit-attributes.php
+
   lint:
     runs-on: "ubuntu-latest"
     continue-on-error: ${{ matrix.experimental }}

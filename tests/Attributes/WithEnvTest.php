@@ -7,10 +7,12 @@ use Mockery as m;
 use Orchestra\Testbench\Attributes\WithEnv;
 use Orchestra\Testbench\Foundation\Env;
 use Orchestra\Testbench\PHPUnit\TestCase;
+use PHPUnit\Framework\Attributes\Test;
 
 class WithEnvTest extends TestCase
 {
     /** @test */
+    #[Test]
     public function it_can_resolve_defined_env_variables()
     {
         $attribute = new WithEnv('TESTING_USING_ATTRIBUTE', '(true)');
@@ -27,6 +29,7 @@ class WithEnvTest extends TestCase
     }
 
     /** @test */
+    #[Test]
     public function it_does_not_persist_defined_env_variables_between_tests()
     {
         $this->assertNull(Env::get('TESTING_USING_ATTRIBUTE'));
@@ -35,6 +38,7 @@ class WithEnvTest extends TestCase
     /**
      * @test
      */
+    #[Test]
     public function it_cannot_change_defined_env_variables()
     {
         $_ENV['LARAVEL_KEY'] = 'AckfSECXIvnK5r28GVIWUAxmbBSjTsmF';

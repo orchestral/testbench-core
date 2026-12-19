@@ -10,6 +10,8 @@ use Orchestra\Testbench\Attributes\DefineEnvironment;
 use Orchestra\Testbench\Attributes\DefineRoute;
 use Orchestra\Testbench\Attributes\ResolvesLaravel;
 use Orchestra\Testbench\Tests\TestCase;
+use PHPUnit\Framework\Attributes\BeforeClass;
+use PHPUnit\Framework\Attributes\Test;
 
 #[DefineEnvironment('stringConfig')]
 class UsesTestingFeaturesWithClosureTest extends TestCase
@@ -17,6 +19,7 @@ class UsesTestingFeaturesWithClosureTest extends TestCase
     /**
      * @beforeClass
      */
+    #[BeforeClass]
     public static function defineTestingFeatures()
     {
         static::usesTestingFeature(new DefineEnvironment(static function ($app) {
@@ -51,6 +54,7 @@ class UsesTestingFeaturesWithClosureTest extends TestCase
     }
 
     /** @test */
+    #[Test]
     public function it_can_define_environment_using_closure()
     {
         $this->assertSame('testbench', config('testbench.closure'));
@@ -58,12 +62,14 @@ class UsesTestingFeaturesWithClosureTest extends TestCase
     }
 
     /** @test */
+    #[Test]
     public function it_can_define_environment_using_callable()
     {
         $this->assertSame('testbench', config('testbench.callable'));
     }
 
     /** @test */
+    #[Test]
     public function it_can_mix_method_name_and_closure()
     {
         $this->assertSame('testbench', config('testbench.string'));
@@ -71,18 +77,21 @@ class UsesTestingFeaturesWithClosureTest extends TestCase
     }
 
     /** @test */
+    #[Test]
     public function it_can_resolve_laravel_using_closure()
     {
         $this->assertTrue($this->app->make('testbench.resolved'));
     }
 
     /** @test */
+    #[Test]
     public function it_can_define_database_using_closure()
     {
         $this->assertSame('deferred', $this->app->make('testbench.database'));
     }
 
     /** @test */
+    #[Test]
     public function it_can_define_route_using_closure()
     {
         $this->get('/testbench-closure')

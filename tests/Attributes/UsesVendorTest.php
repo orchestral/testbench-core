@@ -10,6 +10,7 @@ use Orchestra\Testbench\Attributes\UsesVendor;
 use Orchestra\Testbench\Attributes\WithConfig;
 use Orchestra\Testbench\Attributes\WithMigration;
 use Orchestra\Testbench\Tests\TestCase;
+use PHPUnit\Framework\Attributes\Test;
 
 use function Orchestra\Sidekick\Filesystem\join_paths;
 use function Orchestra\Testbench\package_path;
@@ -20,6 +21,7 @@ class UsesVendorTest extends TestCase
     use LazilyRefreshDatabase;
 
     /** @test */
+    #[Test]
     #[UsesVendor]
     public function it_can_uses_vendor_attribute()
     {
@@ -32,6 +34,7 @@ class UsesVendorTest extends TestCase
     }
 
     /** @test */
+    #[Test]
     #[UsesVendor]
     public function it_can_uses_config_from_attribute()
     {
@@ -41,6 +44,7 @@ class UsesVendorTest extends TestCase
     }
 
     /** @test */
+    #[Test]
     #[UsesVendor]
     #[WithMigration]
     public function it_can_resolve_config_from_container()

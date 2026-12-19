@@ -6,6 +6,7 @@ use Illuminate\Foundation\Application;
 use Orchestra\Testbench\Concerns\CreatesApplication;
 use Orchestra\Testbench\Foundation\Application as Testbench;
 use Orchestra\Testbench\PHPUnit\TestCase;
+use PHPUnit\Framework\Attributes\Test;
 
 class CreatesApplicationTest extends TestCase
 {
@@ -21,6 +22,7 @@ class CreatesApplicationTest extends TestCase
     }
 
     /** @test */
+    #[Test]
     public function it_properly_loads_laravel_application()
     {
         $app = $this->createApplication();

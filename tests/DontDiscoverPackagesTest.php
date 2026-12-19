@@ -2,6 +2,8 @@
 
 namespace Orchestra\Testbench\Tests;
 
+use PHPUnit\Framework\Attributes\Test;
+
 class DontDiscoverPackagesTest extends TestCase
 {
     /**
@@ -15,6 +17,7 @@ class DontDiscoverPackagesTest extends TestCase
     }
 
     /** @test */
+    #[Test]
     public function it_cant_auto_detect_packages()
     {
         $loadedProviders = collect($this->app->getLoadedProviders())->keys()->all();

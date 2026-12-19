@@ -7,12 +7,14 @@ use Illuminate\Database\Migrations\Migrator;
 use Mockery as m;
 use Orchestra\Testbench\Foundation\Bootstrap\LoadMigrationsFromArray;
 use Orchestra\Testbench\Tests\TestCase;
+use PHPUnit\Framework\Attributes\Test;
 
 use function Orchestra\Sidekick\Filesystem\join_paths;
 
 class LoadMigrationsFromArrayTest extends TestCase
 {
     /** @test */
+    #[Test]
     public function it_can_register_migrations()
     {
         $this->instance('migrator', $migrator = m::mock(Migrator::class));
@@ -26,6 +28,7 @@ class LoadMigrationsFromArrayTest extends TestCase
     }
 
     /** @test */
+    #[Test]
     public function it_can_skip_migrations_registration()
     {
         $this->instance('migrator', $migrator = m::mock(Migrator::class));
@@ -36,6 +39,7 @@ class LoadMigrationsFromArrayTest extends TestCase
     }
 
     /**  @test */
+    #[Test]
     public function it_can_seed_database_after_refreshed()
     {
         (new LoadMigrationsFromArray(false, [
@@ -52,6 +56,7 @@ class LoadMigrationsFromArrayTest extends TestCase
     }
 
     /**  @test */
+    #[Test]
     public function it_can_skip_database_seeding_after_refreshed()
     {
         (new LoadMigrationsFromArray(false, false))->bootstrap($this->app);

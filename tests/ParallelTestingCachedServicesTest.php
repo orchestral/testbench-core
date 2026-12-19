@@ -5,12 +5,16 @@ namespace Orchestra\Testbench\Tests;
 use LogicException;
 use Orchestra\Sidekick\UndefinedValue;
 use Orchestra\Testbench\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\Test;
 
 use function Orchestra\Sidekick\Filesystem\join_paths;
 
 /**
  * @group without-parallel
  */
+#[Group('without-parallel')]
 class ParallelTestingCachedServicesTest extends TestCase
 {
     /**
@@ -62,6 +66,7 @@ class ParallelTestingCachedServicesTest extends TestCase
     }
 
     /** @test */
+    #[Test]
     public function it_uses_a_cached_services_manifest_for_each_parallel_worker()
     {
         $this->assertSame(
@@ -73,6 +78,7 @@ class ParallelTestingCachedServicesTest extends TestCase
     }
 
     /** @test */
+    #[Test]
     public function it_reuses_the_worker_services_cache_when_refreshing_the_application()
     {
         $cachePath = $this->app->getCachedServicesPath();
@@ -83,6 +89,7 @@ class ParallelTestingCachedServicesTest extends TestCase
     }
 
     /** @test */
+    #[Test]
     public function it_clears_the_worker_services_cache_environment_after_the_test()
     {
         $this->tearDownTheTestEnvironment();
@@ -99,6 +106,8 @@ class ParallelTestingCachedServicesTest extends TestCase
      *
      * @dataProvider cachedServicesPaths
      */
+    #[Test]
+    #[DataProvider('cachedServicesPaths')]
     public function it_rejects_a_predefined_services_cache_in_parallel_testing(string $value)
     {
         $_SERVER['APP_SERVICES_CACHE'] = $value;
@@ -118,6 +127,8 @@ class ParallelTestingCachedServicesTest extends TestCase
      *
      * @dataProvider cachedServicesPaths
      */
+    #[Test]
+    #[DataProvider('cachedServicesPaths')]
     public function it_allows_a_predefined_services_cache_outside_parallel_testing(string $value)
     {
         unset($_SERVER['LARAVEL_PARALLEL_TESTING']);

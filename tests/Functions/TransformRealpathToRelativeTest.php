@@ -3,6 +3,8 @@
 namespace Orchestra\Testbench\Tests\Functions;
 
 use Orchestra\Testbench\Tests\TestCase;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\Test;
 
 use function Orchestra\Sidekick\Filesystem\join_paths;
 use function Orchestra\Testbench\default_skeleton_path;
@@ -12,9 +14,11 @@ use function Orchestra\Testbench\transform_realpath_to_relative;
 /**
  * @group core
  */
+#[Group('core')]
 class TransformRealpathToRelativeTest extends TestCase
 {
     /** @test */
+    #[Test]
     public function it_can_use_transform_realpath_to_relative()
     {
         $this->assertSame('Testbench.php', transform_realpath_to_relative('Testbench.php'));
@@ -36,6 +40,7 @@ class TransformRealpathToRelativeTest extends TestCase
     }
 
     /** @test */
+    #[Test]
     public function it_can_use_transform_realpath_to_relative_using_custom_working_path()
     {
         $this->assertSame(

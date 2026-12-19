@@ -8,6 +8,7 @@ use Orchestra\Testbench\Contracts\TestCase as TestCaseContract;
 use Orchestra\Testbench\Foundation\Application as Testbench;
 use Orchestra\Testbench\Foundation\Env;
 use Orchestra\Testbench\PHPUnit\TestCase;
+use PHPUnit\Framework\Attributes\Test;
 
 use function Orchestra\Sidekick\phpunit_version_compare;
 use function Orchestra\Testbench\container;
@@ -23,6 +24,7 @@ class TestCaseTest extends TestCase
     }
 
     /** @test */
+    #[Test]
     public function it_can_create_the_testcase()
     {
         $methodName = phpunit_version_compare('10', '>=')
@@ -51,6 +53,7 @@ class TestCaseTest extends TestCase
     }
 
     /** @test */
+    #[Test]
     public function it_can_create_a_container()
     {
         $container = container();

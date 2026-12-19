@@ -6,12 +6,14 @@ use Illuminate\Contracts\Config\Repository;
 use Mockery as m;
 use Orchestra\Testbench\Foundation\Concerns\HandlesDatabaseConnections;
 use Orchestra\Testbench\PHPUnit\TestCase;
+use PHPUnit\Framework\Attributes\Test;
 
 class HandlesDatabaseConnectionsTest extends TestCase
 {
     use HandlesDatabaseConnections;
 
     /** @test */
+    #[Test]
     public function it_can_build_mysql_connection()
     {
         $config = m::mock(Repository::class);

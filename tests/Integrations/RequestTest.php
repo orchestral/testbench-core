@@ -4,6 +4,8 @@ namespace Orchestra\Testbench\Tests\Integrations;
 
 use Orchestra\Testbench\Attributes\WithConfig;
 use Orchestra\Testbench\Tests\TestCase;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\Test;
 
 #[WithConfig('app.key', 'AckfSECXIvnK5r28GVIWUAxmbBSjTsmF')]
 class RequestTest extends TestCase
@@ -47,6 +49,7 @@ class RequestTest extends TestCase
     }
 
     /** @test */
+    #[Test]
     public function it_can_get_request_information()
     {
         $this->call('GET', 'hello?foo=bar');
@@ -61,6 +64,8 @@ class RequestTest extends TestCase
      *
      * @group session
      */
+    #[Test]
+    #[Group('session')]
     public function it_flashes_request_values()
     {
         $this->call('GET', 'web/hello');
