@@ -6,6 +6,7 @@ use Illuminate\Filesystem\Filesystem;
 use Orchestra\Testbench\Foundation\Actions\DeleteVendorSymlink;
 use Orchestra\Testbench\Foundation\Bootstrap\CreateVendorSymlink;
 use Orchestra\Testbench\Tests\TestCase;
+use PHPUnit\Framework\Attributes\Test;
 
 use function Orchestra\Testbench\container;
 use function Orchestra\Testbench\laravel_vendor_exists;
@@ -14,6 +15,7 @@ use function Orchestra\Testbench\package_path;
 class CreateVendorSymlinkTest extends TestCase
 {
     /** @test */
+    #[Test]
     public function it_can_create_vendor_symlink()
     {
         $workingPath = package_path('vendor');
@@ -32,6 +34,7 @@ class CreateVendorSymlinkTest extends TestCase
     }
 
     /** @test */
+    #[Test]
     public function it_can_skip_existing_vendor_symlink()
     {
         $workingPath = package_path('vendor');

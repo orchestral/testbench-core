@@ -3,6 +3,7 @@
 namespace Orchestra\Testbench\Tests\Integrations;
 
 use Orchestra\Testbench\Tests\TestCase;
+use PHPUnit\Framework\Attributes\Test;
 
 class CacheRouteTest extends TestCase
 {
@@ -20,6 +21,7 @@ PHP);
     }
 
     /** @test */
+    #[Test]
     public function it_can_cache_route()
     {
         $this->get('stubs-controller')

@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Schema;
 use Orchestra\Testbench\Attributes\WithConfig;
 use Orchestra\Testbench\Attributes\WithMigration;
 use Orchestra\Testbench\Tests\TestCase;
+use PHPUnit\Framework\Attributes\Test;
 
 #[WithMigration]
 #[WithConfig('database.default', 'testing')]
@@ -15,6 +16,7 @@ class WithMigrationAttributeTest extends TestCase
     use DatabaseMigrations;
 
     /** @test */
+    #[Test]
     public function it_loads_default_migrations()
     {
         $this->assertTrue(Schema::hasTable('users'));
@@ -29,6 +31,7 @@ class WithMigrationAttributeTest extends TestCase
     }
 
     /** @test */
+    #[Test]
     #[WithMigration('cache')]
     public function it_loads_caches_migrations()
     {
@@ -44,6 +47,7 @@ class WithMigrationAttributeTest extends TestCase
     }
 
     /** @test */
+    #[Test]
     #[WithMigration('notifications')]
     public function it_loads_notifications_migrations()
     {
@@ -59,6 +63,7 @@ class WithMigrationAttributeTest extends TestCase
     }
 
     /** @test */
+    #[Test]
     #[WithMigration('queue')]
     public function it_loads_queue_migrations()
     {
@@ -74,6 +79,7 @@ class WithMigrationAttributeTest extends TestCase
     }
 
     /** @test */
+    #[Test]
     #[WithMigration('session')]
     public function it_loads_session_migrations()
     {

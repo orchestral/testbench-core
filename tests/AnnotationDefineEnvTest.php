@@ -2,6 +2,8 @@
 
 namespace Orchestra\Testbench\Tests;
 
+use PHPUnit\Framework\Attributes\Test;
+
 class AnnotationDefineEnvTest extends TestCase
 {
     /**
@@ -9,6 +11,7 @@ class AnnotationDefineEnvTest extends TestCase
      *
      * @define-env firstConfig
      */
+    #[Test]
     public function it_loads_first_config_helper()
     {
         $this->assertSame('testbench', config('database.default'));
@@ -21,6 +24,7 @@ class AnnotationDefineEnvTest extends TestCase
      *
      * @define-env secondConfig
      */
+    #[Test]
     public function it_loads_second_config_helper()
     {
         $this->assertSame('testbench', config('database.default'));
@@ -34,6 +38,7 @@ class AnnotationDefineEnvTest extends TestCase
      * @define-env firstConfig
      * @define-env secondConfig
      */
+    #[Test]
     public function it_loads_both_config_helper()
     {
         $this->assertSame('testbench', config('database.default'));

@@ -12,6 +12,7 @@ use Orchestra\Testbench\Attributes\WithConfig;
 use Orchestra\Testbench\Concerns\WithLaravelMigrations;
 use Orchestra\Testbench\Concerns\WithWorkbench;
 use Orchestra\Testbench\Tests\TestCase;
+use PHPUnit\Framework\Attributes\Test;
 
 #[WithConfig('database.default', 'testing')]
 class RefreshDatabaseTest extends TestCase
@@ -19,6 +20,7 @@ class RefreshDatabaseTest extends TestCase
     use RefreshDatabase, WithLaravelMigrations, WithWorkbench;
 
     /** @test */
+    #[Test]
     public function it_runs_the_migrations()
     {
         $users = DB::table('testbench_users')->where('id', '=', 1)->first();
@@ -36,6 +38,7 @@ class RefreshDatabaseTest extends TestCase
     }
 
     /** @test */
+    #[Test]
     #[DefineDatabase('addAdditionalTableAtRuntime')]
     public function it_can_modify_migrations_at_runtime()
     {
@@ -69,6 +72,7 @@ class RefreshDatabaseTest extends TestCase
     }
 
     /** @test */
+    #[Test]
     public function it_can_reset_with_refresh_database_on_runtime()
     {
         $this->assertTrue(Schema::hasTable('testbench_users'));

@@ -4,6 +4,8 @@ namespace Orchestra\Testbench\Tests\Integrations;
 
 use Orchestra\Testbench\Attributes\UsesVendor;
 use Orchestra\Testbench\Tests\TestCase;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\Test;
 use Symfony\Component\Process\PhpExecutableFinder;
 use Symfony\Component\Process\Process;
 
@@ -18,6 +20,8 @@ class ArtisanTest extends TestCase
      *
      * @group core
      */
+    #[Test]
+    #[Group('core')]
     public function it_can_generate_the_same_output()
     {
         $phpBinary = \defined('PHP_BINARY') ? PHP_BINARY : (new PhpExecutableFinder)->find();

@@ -6,6 +6,8 @@ use Orchestra\Testbench\Foundation\Application;
 use Orchestra\Testbench\Foundation\Config;
 use Orchestra\Testbench\Foundation\Env;
 use Orchestra\Testbench\PHPUnit\TestCase;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\Test;
 
 class ApplicationTest extends TestCase
 {
@@ -14,6 +16,8 @@ class ApplicationTest extends TestCase
      *
      * @group core
      */
+    #[Test]
+    #[Group('core')]
     public function it_can_create_an_application()
     {
         $testbench = new Application(realpath(__DIR__.'/../../laravel'));
@@ -36,6 +40,8 @@ class ApplicationTest extends TestCase
      *
      * @group core
      */
+    #[Test]
+    #[Group('core')]
     public function it_can_create_an_application_using_create_helper()
     {
         $app = Application::create(realpath(__DIR__.'/../../laravel'));
@@ -55,6 +61,8 @@ class ApplicationTest extends TestCase
      *
      * @group core
      */
+    #[Test]
+    #[Group('core')]
     public function it_can_create_an_application_using_create_from_config_helper()
     {
         $config = new Config([

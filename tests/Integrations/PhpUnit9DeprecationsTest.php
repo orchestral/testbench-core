@@ -7,12 +7,17 @@ use Illuminate\Support\Facades\Log;
 use Orchestra\Testbench\Attributes\WithConfig;
 use Orchestra\Testbench\Exceptions\DeprecatedException;
 use Orchestra\Testbench\Tests\TestCase;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RequiresPhpunit;
+use PHPUnit\Framework\Attributes\Test;
 
 /**
  * @group deprecations
  *
  * @requires PHPUnit < 10
  */
+#[Group('deprecations')]
+#[RequiresPhpunit('< 10')]
 #[WithConfig('ray.send_deprecated_notices_to_ray', false)]
 class PhpUnit9DeprecationsTest extends TestCase
 {
@@ -23,6 +28,7 @@ class PhpUnit9DeprecationsTest extends TestCase
     }
 
     /** @test */
+    #[Test]
     public function handle_php81_deprecations_using_logs()
     {
         $this->expectException(DeprecatedException::class);
@@ -40,6 +46,7 @@ class PhpUnit9DeprecationsTest extends TestCase
     }
 
     /** @test */
+    #[Test]
     public function handle_php81_deprecations_using_phpunit_exception()
     {
         $this->expectException(DeprecatedException::class);
@@ -53,6 +60,7 @@ class PhpUnit9DeprecationsTest extends TestCase
      *
      * @define-env defineConvertDeprecationsToExceptions
      */
+    #[Test]
     public function handle_php81_deprecations_using_laravel_exception()
     {
         $this->expectException(DeprecatedException::class);
@@ -66,6 +74,7 @@ class PhpUnit9DeprecationsTest extends TestCase
      *
      * @define-env defineSkippedConvertDeprecationsToExceptions
      */
+    #[Test]
     public function handle_php81_deprecations_using_laravel_exception_using_()
     {
         $this->withoutDeprecationHandling();

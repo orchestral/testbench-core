@@ -5,10 +5,12 @@ namespace Orchestra\Testbench\Tests\Attributes;
 use Illuminate\Foundation\Bootstrap\LoadConfiguration;
 use Orchestra\Testbench\Attributes\ResolvesLaravel;
 use Orchestra\Testbench\Tests\TestCase;
+use PHPUnit\Framework\Attributes\Test;
 
 class ResolvesLaravelTest extends TestCase
 {
     /** @test */
+    #[Test]
     #[ResolvesLaravel('laravelDefaultConfiguration')]
     public function it_can_resolve_defined_configuration()
     {

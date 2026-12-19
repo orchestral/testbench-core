@@ -3,10 +3,12 @@
 namespace Orchestra\Testbench\Tests\Concerns;
 
 use Orchestra\Testbench\PHPUnit\TestCase;
+use PHPUnit\Framework\Attributes\Test;
 
 class HandlesAssertionsTest extends TestCase
 {
     /** @test */
+    #[Test]
     public function it_should_mark_the_tests_as_skipped_when_condition_is_true()
     {
         $this->expectOutputString('Successfully skipped current test');
@@ -17,6 +19,7 @@ class HandlesAssertionsTest extends TestCase
     }
 
     /** @test */
+    #[Test]
     public function it_should_mark_the_tests_as_skipped_when_condition_is_false()
     {
         $this->markTestSkippedWhen(function () {
@@ -27,6 +30,7 @@ class HandlesAssertionsTest extends TestCase
     }
 
     /** @test */
+    #[Test]
     public function it_should_mark_the_tests_as_skipped_unless_condition_is_false()
     {
         $this->expectOutputString('Successfully skipped current test');
@@ -37,6 +41,7 @@ class HandlesAssertionsTest extends TestCase
     }
 
     /** @test */
+    #[Test]
     public function it_should_mark_the_tests_as_skipped_unless_condition_is_true()
     {
         $this->markTestSkippedUnless(function () {

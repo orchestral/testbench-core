@@ -6,6 +6,8 @@ use Illuminate\Support\Collection;
 use Orchestra\Testbench\Attributes\UsesVendor;
 use Orchestra\Testbench\Foundation\PackageManifest;
 use Orchestra\Testbench\Tests\TestCase;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\Test;
 
 use function Orchestra\Sidekick\Filesystem\join_paths;
 
@@ -17,6 +19,8 @@ class PackageManifestTest extends TestCase
      *
      * @group core
      */
+    #[Test]
+    #[Group('core')]
     public function it_can_build_manifest()
     {
         if (! \defined('TESTBENCH_WORKING_PATH')) {
