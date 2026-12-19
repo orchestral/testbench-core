@@ -43,6 +43,14 @@ jobs:
       - name: Execute Static Code Analysis
         run: vendor/bin/phpstan analyse --verbose
 
+      - name: Detect PHPUnit Annotations
+        run: |
+          pattern='^\s*(/\*\*|\*)\s*@(test|testWith|testdox|dataProvider|depends|group|ticket|small|medium|large|requires|covers|coversNothing|coversDefaultClass|uses|before|after|beforeClass|afterClass|preCondition|postCondition|backupGlobals|backupStaticAttributes|runInSeparateProcess|runTestsInSeparateProcesses|preserveGlobalState|doesNotPerformAssertions)\b'
+          if grep -rnE "$pattern" tests; then
+            echo "::error::Use PHPUnit attributes instead of docblock annotations."
+            exit 1
+          fi
+
   lint:
     runs-on: "ubuntu-latest"
     continue-on-error: ${{ matrix.experimental || false }}
