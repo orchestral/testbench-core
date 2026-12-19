@@ -4,13 +4,13 @@ namespace Orchestra\Testbench\Foundation\Console\Concerns;
 
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Filesystem\Filesystem;
-use Illuminate\Support\Facades\ParallelTesting;
 use Illuminate\Support\LazyCollection;
 use Orchestra\Sidekick\Env;
 use Orchestra\Testbench\Foundation\Console\TerminatingConsole;
 
 use function Orchestra\Sidekick\Filesystem\join_paths;
 use function Orchestra\Testbench\in_parallel_testing;
+use function Orchestra\Testbench\tokenize_for_parallel_testing;
 
 /**
  * @codeCoverageIgnore
@@ -109,10 +109,9 @@ trait CopyTestbenchFiles
             $configurationFilePath = $app->basePath('.env.example');
         }
 
-        $environmentFile = '.env';
+        $environmentFile = tokenize_for_parallel_testing('.env');
 
         if (in_parallel_testing()) {
-            $environmentFile = \sprintf('.env_test_%d', ParallelTesting::token());
             $backupExistingFile = false;
         }
 

@@ -9,7 +9,6 @@ use Illuminate\Foundation\Application;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Facade;
-use Illuminate\Support\Facades\ParallelTesting;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use LogicException;
@@ -31,6 +30,7 @@ use function Orchestra\Testbench\after_resolving;
 use function Orchestra\Testbench\default_skeleton_path;
 use function Orchestra\Testbench\in_parallel_testing;
 use function Orchestra\Testbench\refresh_router_lookups;
+use function Orchestra\Testbench\tokenize_for_parallel_testing;
 
 /**
  * @api
@@ -540,7 +540,7 @@ trait CreatesApplication
             return;
         }
 
-        $cachePath = join_paths('bootstrap', 'cache', \sprintf('test_%s_services.php', ParallelTesting::token()));
+        $cachePath = join_paths('bootstrap', 'cache', tokenize_for_parallel_testing('services.php', prepend: true));
 
         if (\array_key_exists('APP_SERVICES_CACHE', $_SERVER) && $_SERVER['APP_SERVICES_CACHE'] !== $cachePath) {
             throw new LogicException('APP_SERVICES_CACHE cannot be defined when running tests in parallel.');
