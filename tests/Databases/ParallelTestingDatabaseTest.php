@@ -6,11 +6,10 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 use Orchestra\Sidekick\UndefinedValue;
 use Orchestra\Testbench\TestCase;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 
-/**
- * @group without-parallel
- */
+#[Group('without-parallel')]
 class ParallelTestingDatabaseTest extends TestCase
 {
     /**

@@ -16,6 +16,7 @@ use Orchestra\Testbench\Features\TestingFeature;
 
 use function Orchestra\Testbench\in_parallel_testing;
 use function Orchestra\Testbench\laravel_or_fail;
+use function Orchestra\Testbench\tokenize_for_parallel_testing;
 
 /**
  * @internal
@@ -151,13 +152,13 @@ trait HandlesDatabases
         /** @var string|null $database */
         $database = $config->get("database.connections.{$connection}.database");
 
-        $suffix = '_test_'.ParallelTesting::token();
+        $suffix = tokenize_for_parallel_testing('');
 
         if (empty($database) || $database === ':memory:' || str_ends_with($database, $suffix)) {
             return;
         }
 
-        $testDatabase = $database.$suffix;
+        $testDatabase = tokenize_for_parallel_testing($database);
 
         /** @var \Illuminate\Database\DatabaseManager $db */
         $db = $app->make('db');
