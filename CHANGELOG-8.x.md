@@ -2,6 +2,20 @@
 
 This changelog references the relevant changes (bug and security fixes) done to `orchestra/testbench-core`.
 
+## 8.47.0
+
+Released: 2026-12-19
+
+### Added
+
+* Add `tokenize_for_parallel_testing()` function.
+
+### Changes
+
+* Use a database for each parallel testing process in `loadMigrationsFrom()`.
+* Support closures as method parameter on `Define*` attributes.
+* Load the environment file consistently when running parallel tests.
+
 ## 8.46.1
 
 Released: 2026-12-18
