@@ -3,8 +3,15 @@ name: "update-skeleton"
 on:
   workflow_dispatch:
 
+# Opens (or updates) a PR against the branch the workflow is dispatched on.
+# Requires the TESTBENCH_APP_CLIENT_ID variable and TESTBENCH_APP_PRIVATE_KEY secret.
+
 permissions:
-  contents: write
+  contents: read
+
+concurrency:
+  group: update-skeleton-${{ github.ref_name }}
+  cancel-in-progress: false
 
 jobs:
   update:
@@ -14,8 +21,18 @@ jobs:
     continue-on-error: false
 
     steps:
+      # A GitHub App token (rather than GITHUB_TOKEN) lets the generated PR trigger the test workflows.
+      - name: Generate GitHub App token
+        id: app-token
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.TESTBENCH_APP_CLIENT_ID }}
+          private-key: ${{ secrets.TESTBENCH_APP_PRIVATE_KEY }}
+
       - name: Checkout code
         uses: actions/checkout@v7
+        with:
+          token: ${{ steps.app-token.outputs.token }}
 
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
@@ -38,6 +55,47 @@ jobs:
         run: vendor/bin/pint
 
       - name: Commit changes
-        uses: stefanzweifel/git-auto-commit-action@v7
-        with:
-          commit_message: Update Skeleton
+        id: commit
+        env:
+          PR_BRANCH: chore/update-skeleton-${{ github.ref_name }}
+        run: |
+          git add -A
+
+          if git diff --cached --quiet; then
+            echo "::notice::Skeleton is already up to date, nothing to do."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git checkout -b "$PR_BRANCH"
+          git commit -m "Update Skeleton" --no-verify
+
+          echo "skip=false" >> "$GITHUB_OUTPUT"
+
+      - name: Open pull request
+        if: steps.commit.outputs.skip == 'false'
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          BASE: ${{ github.ref_name }}
+          PR_BRANCH: chore/update-skeleton-${{ github.ref_name }}
+        run: |
+          git push --force origin "$PR_BRANCH"
+
+          title="[${BASE}] Update Skeleton"
+          {
+            echo "Syncs the skeleton by running \`php bin/sync\` followed by \`vendor/bin/pint\`."
+            echo
+            echo "---"
+            echo
+            echo "Opened by the \`update-skeleton\` workflow."
+          } > "$RUNNER_TEMP/body.md"
+
+          state=$(gh pr view "$PR_BRANCH" --json state --jq .state 2>/dev/null || true)
+          if [ "$state" = "OPEN" ]; then
+            gh pr edit "$PR_BRANCH" --title "$title" --body-file "$RUNNER_TEMP/body.md"
+          else
+            gh pr create --base "$BASE" --head "$PR_BRANCH" --title "$title" --body-file "$RUNNER_TEMP/body.md"
+          fi
