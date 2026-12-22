@@ -61,6 +61,14 @@ class TestCommand extends Command
                 description: 'Indicates if cache configuration should be performed',
             );
         }
+
+        if (package_version_compare('nunomaduro/collision', '8.10.0', '>=')) {
+            $this->addOption(
+                name: 'exactly',
+                mode: InputOption::VALUE_REQUIRED,
+                description: 'Indicates the exact threshold enforcement for code coverage',
+            );
+        }
     }
 
     /** {@inheritDoc} */
